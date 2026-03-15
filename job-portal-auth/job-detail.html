@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Job Details - Job Portal">
+    <title>Job Details - Job Portal</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Our CSS -->
+    <link rel="stylesheet" href="style-home.css">
+    <script src="js/auth.js"></script>
+    <script src="js/job-data.js"></script>
+    <script src="js/applications.js"></script>
+    <script src="js/theme.js"></script>
+    
+    <style>
+        .theme-toggle {
+            font-size: 18px;
+            cursor: pointer;
+            transition: transform 0.22s ease;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        .job-detail-section {
+            padding: 60px 0;
+        }
+
+        .job-detail-card {
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: var(--shadow-md);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .job-header {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .job-avatar {
+            font-size: 4rem;
+            width: 100px;
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 50%;
+        }
+
+        .job-header-info h1 {
+            margin: 0 0 0.5rem 0;
+            font-size: 2.5rem;
+        }
+
+        .job-header-info .company-badge {
+            display: inline-block;
+            background: var(--primary-color);
+            color: var(--white);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        .job-details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .detail-item {
+            padding: 1rem;
+            background: var(--light-bg);
+            border-radius: 8px;
+        }
+
+        .detail-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+
+        .detail-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 100px;
+        }
+
+        .sidebar-card {
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: var(--shadow-md);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .recruiter-info {
+            text-align: center;
+            padding: 1.5rem;
+        }
+
+        .recruiter-avatar {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .recruiter-info h6 {
+            margin-bottom: 0.5rem;
+        }
+
+        .recruiter-info .company {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .job-header {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+
+            .job-header-info h1 {
+                font-size: 1.75rem;
+            }
+
+            .sidebar {
+                position: relative;
+                top: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-custom sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="home.html">
+                <i class="fas fa-briefcase me-2"></i>JOB-PORTAL.
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMenu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarMenu">
+                <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link" href="home.html">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="home.html#jobs">View Jobs</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="post-job.html">Post Jobs</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="manage-jobs.html">Posted Jobs</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="dashboard-employer.html">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#contact">Contact</a>
+                    </li>
+                </ul>
+                    <div class="d-flex gap-2 align-items-center">
+                    <a href="login.html" class="btn btn-outline-light btn-sm">Login</a>
+                    <a href="signup.html" class="btn btn-light btn-sm">Register</a>
+                    <button id="themeToggle" class="theme-toggle btn btn-sm" style="background:none;border:none;color:#fff;" aria-label="toggle theme">🌙</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Job Detail Section -->
+    <section class="job-detail-section bg-light">
+        <div class="container">
+            <div class="row">
+                <!-- Main Content -->
+                <div class="col-lg-8">
+                    <!-- Back Button -->
+                    <a href="home.html" class="btn btn-outline-primary mb-4">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Jobs
+                    </a>
+
+                    <!-- Job Detail Card -->
+                    <div class="job-detail-card">
+                        <!-- Job Header -->
+                        <div class="job-header">
+                            <div class="job-avatar" id="jobAvatar">👨‍💻</div>
+                            <div class="job-header-info" id="jobHeaderInfo">
+                                <h1 id="jobTitle">Senior Software Engineer</h1>
+                                <span class="company-badge" id="companyName">Tech Corp</span>
+                            </div>
+                        </div>
+
+                        <!-- Job Details Grid -->
+                        <div class="job-details-grid">
+                            <div class="detail-item">
+                                <div class="detail-label"><i class="fas fa-dollar-sign me-2"></i>Salary</div>
+                                <div class="detail-value" id="salary">$8,000/month</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label"><i class="fas fa-calendar-alt me-2"></i>Deadline</div>
+                                <div class="detail-value" id="deadline">Feb 28, 2024</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label"><i class="fas fa-briefcase me-2"></i>Job Type</div>
+                                <div class="detail-value" id="jobType">Full-time</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label"><i class="fas fa-map-marker-alt me-2"></i>Location</div>
+                                <div class="detail-value" id="location">San Francisco, CA</div>
+                            </div>
+                        </div>
+
+                        <!-- Job Description -->
+                        <div>
+                            <h3 class="mb-3">Job Description</h3>
+                            <p id="jobDescription">
+                                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor 
+                                incididunt ut labore et dolore magna aliqua.
+                            </p>
+
+                            <h5 class="mt-4 mb-3">Responsibilities</h5>
+                            <ul id="responsibilities">
+                                <li>Design and develop scalable web applications</li>
+                                <li>Collaborate with cross-functional teams</li>
+                                <li>Write clean and maintainable code</li>
+                            </ul>
+
+                            <h5 class="mt-4 mb-3">Requirements</h5>
+                            <ul id="requirements">
+                                <li>5+ years of software development experience</li>
+                                <li>Proficiency in React, Node.js, and Python</li>
+                                <li>Strong problem-solving skills</li>
+                            </ul>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="action-buttons">
+                            <button id="applyButton" class="btn btn-primary btn-lg">
+                                <i class="fas fa-check me-2"></i>Apply Now
+                            </button>
+                            <button class="btn btn-outline-primary btn-lg">
+                                <i class="fas fa-bookmark me-2"></i>Save Job
+                            </button>
+                        </div>
+                        <div id="applySection" style="margin-top:1.5rem;"></div>
+                    </div>
+                </div>
+
+                <!-- Sidebar -->
+                <div class="col-lg-4">
+                    <!-- Recruiter Card -->
+                    <div class="sidebar-card">
+                        <div class="recruiter-info">
+                            <div class="recruiter-avatar" id="recruiterAvatar">👨‍💼</div>
+                            <h6 id="recruiterName">John Smith</h6>
+                            <p class="company" id="recruiterCompany">Tech Corp</p>
+                            <a href="mailto:recruiter@company.com" class="btn btn-primary btn-sm mt-3">
+                                <i class="fas fa-envelope me-2"></i>Contact Recruiter
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Share Card -->
+                    <div class="sidebar-card">
+                        <h6 class="mb-3">Share This Job</h6>
+                        <div class="d-flex gap-2">
+                            <a href="#" class="btn btn-outline-primary btn-sm flex-grow-1">
+                                <i class="fab fa-facebook"></i>
+                            </a>
+                            <a href="#" class="btn btn-outline-primary btn-sm flex-grow-1">
+                                <i class="fab fa-twitter"></i>
+                            </a>
+                            <a href="#" class="btn btn-outline-primary btn-sm flex-grow-1">
+                                <i class="fab fa-linkedin"></i>
+                            </a>
+                            <a href="#" class="btn btn-outline-primary btn-sm flex-grow-1">
+                                <i class="fas fa-copy"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4 mb-md-0">
+                    <h5 class="fw-bold mb-3">
+                        <i class="fas fa-briefcase me-2"></i>Job Portal
+                    </h5>
+                    <p class="text-muted">
+                        A modern hiring platform connecting talented professionals with their dream companies.
+                    </p>
+                </div>
+                <div class="col-md-4 mb-4 mb-md-0">
+                    <h6 class="fw-bold mb-3">Quick Links</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="home.html" class="footer-link">Home</a></li>
+                        <li><a href="home.html#jobs" class="footer-link">Browse Jobs</a></li>
+                        <li><a href="index.html" class="footer-link">Login</a></li>
+                        <li><a href="create-account.html" class="footer-link">Register</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h6 class="fw-bold mb-3">Get In Touch</h6>
+                    <div class="footer-contact">
+                        <p><i class="fas fa-envelope me-2"></i> info@jobportal.com</p>
+                        <p><i class="fas fa-phone me-2"></i> +1 (800) 123-4567</p>
+                    </div>
+                </div>
+            </div>
+            <div class="border-top mt-4 pt-4 text-center text-muted">
+                <p class="mb-0">&copy; 2024 Job Portal. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // using shared job-data.js
+        const urlParams = new URLSearchParams(window.location.search);
+        const jobId = parseInt(urlParams.get('id')) || 1;
+
+        function populateJobDetails(job) {
+            document.getElementById('jobAvatar').textContent = job.logo || '💼';
+            document.getElementById('recruiterAvatar').textContent = job.logo || '💼';
+            document.getElementById('jobTitle').textContent = job.role;
+            document.getElementById('companyName').textContent = job.company;
+            document.getElementById('salary').textContent = job.salary;
+            document.getElementById('deadline').textContent = job.deadline;
+            document.getElementById('jobType').textContent = job.category;
+            document.getElementById('location').textContent = job.location || 'Remote';
+            document.getElementById('jobDescription').textContent = job.description;
+            document.getElementById('recruiterName').textContent = job.recruiterName;
+            document.getElementById('recruiterCompany').textContent = job.company;
+
+            // responsibilities and requirements if available
+            const respList = document.getElementById('responsibilities');
+            const reqList = document.getElementById('requirements');
+            respList && (respList.innerHTML = '');
+            reqList && (reqList.innerHTML = '');
+            if (job.responsibilities) {
+                job.responsibilities.forEach(r => {
+                    const li = document.createElement('li');
+                    li.textContent = r;
+                    respList.appendChild(li);
+                });
+            }
+            if (job.requirements) {
+                job.requirements.forEach(r => {
+                    const li = document.createElement('li');
+                    li.textContent = r;
+                    reqList.appendChild(li);
+                });
+            }
+        }
+
+        function updateApplySection() {
+            const section = document.getElementById('applySection');
+            const button = document.getElementById('applyButton');
+            const user = auth.getCurrentUser();
+            section.innerHTML = '';
+
+            if (!user) {
+                button.disabled = true;
+                section.innerHTML = '<p class="text-muted">Please <a href="login.html">login</a> as a job seeker to apply.</p>';
+                return;
+            }
+
+            if (user.role !== 'user') {
+                button.disabled = true;
+                section.innerHTML = '<p class="text-muted">Only job seekers can apply for positions.</p>';
+                return;
+            }
+
+            const applied = getApplicationsByJob(jobId).some(a => a.userEmail === user.email);
+            if (applied) {
+                button.disabled = true;
+                section.innerHTML = '<p class="text-success">You have already applied to this job.</p>';
+                return;
+            }
+
+            button.disabled = false;
+            button.addEventListener('click', () => {
+                const cover = prompt('Optional: write a short cover letter or message to the employer:');
+                const res = applyToJob(jobId, user.email, cover || '');
+                if (res.success) {
+                    section.innerHTML = '<p class="text-success">Your application has been submitted!</p>';
+                    button.disabled = true;
+                } else {
+                    alert(res.message);
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const job = getJobById(jobId);
+            if (job) {
+                populateJobDetails(job);
+            }
+            updateApplySection();
+            themeManager && themeManager.init && themeManager.init();
+        });
+    </script>
+</body>
+</html>

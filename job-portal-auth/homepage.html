@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>JobBoard — Find Your Next Role</title>
+  <meta name="description" content="JobBoard — corporate job portal homepage">
+  <link rel="stylesheet" href="styles/homepage.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="nav-sticky">
+    <div class="container">
+      <div class="nav">
+        <div class="nav-left">
+          <a class="brand" href="#">
+            <svg class="brand-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="18" height="18" rx="4" fill="#2563eb"/><path d="M7 12h10M7 16h6" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="brand-text">JobBoard</span>
+          </a>
+        </div>
+
+        <nav class="nav-center">
+          <ul class="nav-links">
+            <li><a href="#">Home</a></li>
+            <li class="has-dropdown">
+              <a href="#">For Candidates</a>
+              <ul class="dropdown">
+                <li><a href="#">How it works</a></li>
+                <li><a href="#">Career Advice</a></li>
+              </ul>
+            </li>
+            <li class="has-dropdown">
+              <a href="#">For Employers</a>
+              <ul class="dropdown">
+                <li><a href="#">Post a Job</a></li>
+                <li><a href="#">Employer Tools</a></li>
+              </ul>
+            </li>
+            <li class="has-dropdown">
+              <a href="#">Pages</a>
+              <ul class="dropdown">
+                <li><a href="#">About</a></li>
+                <li><a href="#">Contact</a></li>
+              </ul>
+            </li>
+            <li><a href="#">Blog</a></li>
+          </ul>
+        </nav>
+
+        <div class="nav-right">
+          <a href="signup.html" class="btn outline">Sign Up</a>
+          <a href="login.html" class="btn primary">Login</a>
+          <button id="themeToggle" class="theme-toggle" aria-label="toggle theme">🌙</button>
+          <button class="nav-toggle" aria-label="menu" aria-expanded="false">☰</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-bg"></div>
+      <div class="container hero-inner">
+        <div class="hero-left">
+          <div class="badge">Trusted • Corporate Network</div>
+          <h1 class="hero-title">
+            Search Between More Them<br>
+            <span class="highlight">50,000 <span class="blue">Open Jobs.</span></span>
+          </h1>
+          <p class="hero-sub">Find roles at top companies — tailored for professionals.</p>
+
+          <div class="search-card">
+            <form class="search-form" id="jobSearchForm" method="GET" action="jobs.html">
+              <div class="field">
+                <label class="visually-hidden">Job title</label>
+                <div class="input-with-icon">
+                  <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M21 21l-4.35-4.35" stroke="#9aa4b2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 19a8 8 0 100-16 8 8 0 000 16z" stroke="#9aa4b2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <input type="text" name="keyword" placeholder="Job title or keywords" required />
+                  <span class="error-msg" id="keywordError"></span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="visually-hidden">Location</label>
+                <div class="input-with-icon">
+                  <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" stroke="#9aa4b2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <input type="text" name="location" placeholder="City, State or ZIP" required />
+                  <span class="error-msg" id="locationError"></span>
+                </div>
+              </div>
+
+              <div class="field field-select">
+                <label class="visually-hidden">Sector</label>
+                <div class="input-with-icon select-wrap">
+                  <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 7h18M3 12h12M3 17h18" stroke="#9aa4b2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <select name="sector" required>
+                    <option value="">All Sectors</option>
+                    <option value="technology">Technology</option>
+                    <option value="finance">Finance</option>
+                    <option value="healthcare">Healthcare</option>
+                    <option value="marketing">Marketing</option>
+                    <option value="sales">Sales</option>
+                    <option value="operations">Operations</option>
+                  </select>
+                  <span class="error-msg" id="sectorError"></span>
+                </div>
+              </div>
+
+              <div class="field action-field">
+                <button type="submit" class="btn find">Find Job</button>
+              </div>
+            </form>
+          </div>
+
+        </div>
+
+        <div class="hero-right">
+          <!-- Optional visual or stats could go here -->
+        </div>
+      </div>
+    </section>
+
+    <section class="stats-section">
+      <div class="container stats-inner">
+        <div class="stats-left">
+          <h2 class="section-title">Popular Categories</h2>
+          <p class="section-desc">Explore jobs by category and find opportunities that match your skills.</p>
+        </div>
+
+        <div class="stats-right">
+          <div class="stats-grid">
+            <div class="stat">
+              <div class="stat-num">120,340</div>
+              <div class="stat-label">Jobs Posted</div>
+            </div>
+            <div class="stat">
+              <div class="stat-num">24,810</div>
+              <div class="stat-label">Tasks Posted</div>
+            </div>
+            <div class="stat">
+              <div class="stat-num">98,450</div>
+              <div class="stat-label">Freelancers</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="js/theme.js"></script>
+  <script src="js/homepage.js"></script>
+</body>
+</html>

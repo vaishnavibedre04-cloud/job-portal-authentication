@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Applications - Job Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container">
+            <a class="navbar-brand" href="#">💼 JobPortal</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="dashboard-jobseeker.html">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="job-listings.html">Browse Jobs</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="my-applications.html">My Applications</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="profile-jobseeker.html">My Profile</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="index.html" id="logoutBtn">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5 pb-5">
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <h1>My Job Applications 📋</h1>
+            </div>
+        </div>
+
+        <!-- Filter Options -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <select id="statusFilter" class="form-control">
+                    <option value="">All Status</option>
+                    <option value="Applied">Applied</option>
+                    <option value="Under Review">Under Review</option>
+                    <option value="Accepted">Accepted</option>
+                    <option value="Rejected">Rejected</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Applications List -->
+        <div class="row" id="applicationsList">
+            <div class="col-md-12">
+                <p class="text-muted">Loading applications...</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let allApplications = [];
+
+        function loadApplications() {
+            const currentUser = JSON.parse(sessionStorage.getItem("currentUser"));
+            if (!currentUser) {
+                window.location.href = "index.html";
+                return;
+            }
+
+            allApplications = JSON.parse(localStorage.getItem("applications")) || [];
+            const userApplications = allApplications.filter(app => app.userId === currentUser.email);
+            displayApplications(userApplications);
+        }
+
+        function displayApplications(applications) {
+            const container = document.getElementById("applicationsList");
+            if (applications.length === 0) {
+                container.innerHTML = '<div class="col-md-12"><p class="text-muted">No applications yet.</p></div>';
+                return;
+            }
+
+            container.innerHTML = applications.map(app => `
+                <div class="col-md-12 mb-3">
+                    <div class="dashboard-card">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <h5>${app.jobTitle}</h5>
+                                <p class="text-muted">${app.company}</p>
+                                <small class="text-muted">Applied on: ${new Date(app.appliedDate).toLocaleDateString()}</small>
+                            </div>
+                            <div class="col-md-4 text-end">
+                                <span class="badge bg-info">${app.status}</span>
+                                <br><br>
+                                <button class="btn btn-sm btn-danger" onclick="withdrawApplication(${app.jobId})">Withdraw</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function withdrawApplication(jobId) {
+            if (confirm("Are you sure you want to withdraw this application?")) {
+                const currentUser = JSON.parse(sessionStorage.getItem("currentUser"));
+                allApplications = allApplications.filter(app => !(app.jobId === jobId && app.userId === currentUser.email));
+                localStorage.setItem("applications", JSON.stringify(allApplications));
+                loadApplications();
+                alert("Application withdrawn successfully!");
+            }
+        }
+
+        document.getElementById("statusFilter").addEventListener("change", function() {
+            const currentUser = JSON.parse(sessionStorage.getItem("currentUser"));
+            const userApplications = allApplications.filter(app => app.userId === currentUser.email);
+            const status = this.value;
+            const filtered = status ? userApplications.filter(app => app.status === status) : userApplications;
+            displayApplications(filtered);
+        });
+
+        window.addEventListener('load', loadApplications);
+    </script>
+</body>
+</html>

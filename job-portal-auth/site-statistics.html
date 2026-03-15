@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Site Statistics - Job Portal Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container">
+            <a class="navbar-brand" href="#">💼 JobPortal - Admin</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="dashboard-admin.html">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="manage-users.html">Manage Users</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="site-statistics.html">Statistics</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="index.html" id="logoutBtn">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5 pb-5">
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <h1>Site Statistics 📊</h1>
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="dashboard-card text-center">
+                    <h2 id="statTotalUsers" class="text-primary">0</h2>
+                    <p class="text-muted">Total Registered Users</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="dashboard-card text-center">
+                    <h2 id="statCandidates" class="text-success">0</h2>
+                    <p class="text-muted">Job Seekers</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="dashboard-card text-center">
+                    <h2 id="statEmployers" class="text-info">0</h2>
+                    <p class="text-muted">Employers</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="dashboard-card text-center">
+                    <h2 id="statJobs" class="text-warning">0</h2>
+                    <p class="text-muted">Active Job Listings</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="dashboard-card text-center">
+                    <h2 id="statApplications" class="text-danger">0</h2>
+                    <p class="text-muted">Total Applications</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="dashboard-card text-center">
+                    <h2 id="statAccepted" style="color: #11998e;">0</h2>
+                    <p class="text-muted">Accepted</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="dashboard-card text-center">
+                    <h2 id="statRejected" style="color: #fa709a;">0</h2>
+                    <p class="text-muted">Rejected</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="dashboard-card text-center">
+                    <h2 id="statPending" style="color: #f39c12;">0</h2>
+                    <p class="text-muted">Pending</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed Stats -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="dashboard-card">
+                    <h3>Top Employers by Job Postings</h3>
+                    <table class="table table-sm" id="topEmployers">
+                        <thead>
+                            <tr>
+                                <th>Company</th>
+                                <th>Jobs Posted</th>
+                            </tr>
+                        </thead>
+                        <tbody id="topEmployersBody">
+                            <tr><td colspan="2" class="text-muted">No data</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="dashboard-card">
+                    <h3>Application Status Breakdown</h3>
+                    <div id="applicationStats">
+                        <p class="text-muted">Loading...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Registration Trend -->
+        <div class="row">
+            <div class="col-md-12">
+                <div class="dashboard-card">
+                    <h3>Recent Activity</h3>
+                    <table class="table table-striped table-sm" id="recentActivityTable">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Event</th>
+                                <th>Details</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentActivityBody">
+                            <tr><td colspan="3" class="text-muted">No activity yet</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function loadStatistics() {
+            const currentUser = JSON.parse(sessionStorage.getItem("currentUser"));
+            if (!currentUser || currentUser.role !== "admin") {
+                window.location.href = "index.html";
+                return;
+            }
+
+            const users = JSON.parse(localStorage.getItem("users")) || [];
+            const jobs = JSON.parse(localStorage.getItem("jobs")) || [];
+            const applications = JSON.parse(localStorage.getItem("applications")) || [];
+
+            const candidates = users.filter(u => u.role === "candidate");
+            const employers = users.filter(u => u.role === "employer");
+            const activeJobs = jobs.filter(j => j.active !== false);
+
+            const accepted = applications.filter(a => a.status === "Accepted");
+            const rejected = applications.filter(a => a.status === "Rejected");
+            const pending = applications.filter(a => a.status === "Applied" || a.status === "Under Review");
+
+            // Update statistics
+            document.getElementById("statTotalUsers").textContent = users.length;
+            document.getElementById("statCandidates").textContent = candidates.length;
+            document.getElementById("statEmployers").textContent = employers.length;
+            document.getElementById("statJobs").textContent = activeJobs.length;
+            document.getElementById("statApplications").textContent = applications.length;
+            document.getElementById("statAccepted").textContent = accepted.length;
+            document.getElementById("statRejected").textContent = rejected.length;
+            document.getElementById("statPending").textContent = pending.length;
+
+            // Top Employers
+            const employerJobCounts = {};
+            jobs.forEach(job => {
+                employerJobCounts[job.company] = (employerJobCounts[job.company] || 0) + 1;
+            });
+
+            const topEmployers = Object.entries(employerJobCounts)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 5);
+
+            const topEmployersBody = document.getElementById("topEmployersBody");
+            topEmployersBody.innerHTML = topEmployers.length > 0
+                ? topEmployers.map(([company, count]) => `
+                    <tr>
+                        <td>${company}</td>
+                        <td>${count}</td>
+                    </tr>
+                `).join('')
+                : '<tr><td colspan="2" class="text-muted">No data</td></tr>';
+
+            // Application Status
+            const appStats = document.getElementById("applicationStats");
+            appStats.innerHTML = `
+                <div class="progress mb-2">
+                    <div class="progress-bar bg-success" style="width: ${(accepted.length / applications.length * 100) || 0}%">
+                        Accepted: ${accepted.length}
+                    </div>
+                </div>
+                <div class="progress mb-2">
+                    <div class="progress-bar bg-warning" style="width: ${(pending.length / applications.length * 100) || 0}%">
+                        Pending: ${pending.length}
+                    </div>
+                </div>
+                <div class="progress">
+                    <div class="progress-bar bg-danger" style="width: ${(rejected.length / applications.length * 100) || 0}%">
+                        Rejected: ${rejected.length}
+                    </div>
+                </div>
+            `;
+
+            // Recent Activity
+            const recentActivityBody = document.getElementById("recentActivityBody");
+            let activities = [];
+            
+            users.slice(-5).forEach(user => {
+                activities.push({
+                    date: new Date().toLocaleDateString(),
+                    event: 'New User Registered',
+                    details: `${user.name} (${user.role})`
+                });
+            });
+
+            if (activities.length > 0) {
+                recentActivityBody.innerHTML = activities.map(activity => `
+                    <tr>
+                        <td>${activity.date}</td>
+                        <td>${activity.event}</td>
+                        <td>${activity.details}</td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        window.addEventListener('load', loadStatistics);
+    </script>
+</body>
+</html>

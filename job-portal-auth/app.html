@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Portal - Complete Application</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-custom" id="navbar">
+        <div class="container">
+            <a class="navbar-brand" href="#" onclick="goHome()">💼 JobPortal</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto" id="navMenu">
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="#" onclick="showPage('home')">Home</a>
+                    </li>
+                    <li class="nav-item" id="navDashboard">
+                        <a class="nav-link text-white" href="#" onclick="showPage('dashboard')">Dashboard</a>
+                    </li>
+                    <li class="nav-item" id="navJobs">
+                        <a class="nav-link text-white" href="#" onclick="showPage('jobs')">Jobs</a>
+                    </li>
+                    <li class="nav-item" id="navProfile">
+                        <a class="nav-link text-white" href="#" onclick="showPage('profile')">Profile</a>
+                    </li>
+                    <li class="nav-item" id="navApplications">
+                        <a class="nav-link text-white" href="#" onclick="showPage('applications')">Applications</a>
+                    </li>
+                    <li class="nav-item" id="navPostJob">
+                        <a class="nav-link text-white" href="#" onclick="showPage('postJob')">Post Job</a>
+                    </li>
+                    <li class="nav-item" id="navManageUsers">
+                        <a class="nav-link text-white" href="#" onclick="showPage('manageUsers')">Users</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="#" id="logoutBtn" onclick="logout()">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Home/Login Page -->
+    <div id="homePage" class="page-container">
+        <div class="container login-container">
+            <div class="row justify-content-center">
+                <div class="col-md-5">
+                    <div class="card p-5 shadow-lg">
+                        <h2 class="text-center mb-4">
+                            <span style="font-size: 2rem;">💼</span><br>
+                            Job Portal
+                        </h2>
+                        <ul class="nav nav-tabs mb-4" id="authTabs">
+                            <li class="nav-item">
+                                <a class="nav-link active" href="#" onclick="switchTab('login')">Login</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" onclick="switchTab('register')">Register</a>
+                            </li>
+                        </ul>
+
+                        <!-- Login Form -->
+                        <div id="loginTab">
+                            <div id="loginError"></div>
+                            <form id="loginForm" onsubmit="handleLogin(event)">
+                                <div class="mb-3">
+                                    <label class="form-label">Email Address</label>
+                                    <input type="email" id="loginEmail" class="form-control" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Password</label>
+                                    <input type="password" id="loginPassword" class="form-control" required>
+                                </div>
+                                <div class="mb-4">
+                                    <label class="form-label">Login As</label>
+                                    <select id="loginRole" class="form-control" required>
+                                        <option value="">Select Role</option>
+                                        <option value="candidate">Job Seeker</option>
+                                        <option value="employer">Employer</option>
+                                        <option value="admin">Admin</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100 btn-lg">Login</button>
+                            </form>
+                            <div class="alert alert-info mt-3">
+                                <small><strong>Demo Admin:</strong> admin@jobportal.com / admin123</small>
+                            </div>
+                        </div>
+
+                        <!-- Register Form -->
+                        <div id="registerTab" style="display:none;">
+                            <div id="registerError"></div>
+                            <form id="registerForm" onsubmit="handleRegister(event)">
+                                <div class="mb-3">
+                                    <label class="form-label">Full Name</label>
+                                    <input type="text" id="regName" class="form-control" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Email</label>
+                                    <input type="email" id="regEmail" class="form-control" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Password</label>
+                                    <input type="password" id="regPassword" class="form-control" required>
+                                    <small class="text-muted">Min 6 characters</small>
+                                </div>
+                                <div class="mb-4">
+                                    <label class="form-label">Register As</label>
+                                    <select id="regRole" class="form-control" required>
+                                        <option value="">Select Role</option>
+                                        <option value="candidate">Job Seeker</option>
+                                        <option value="employer">Employer</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-success w-100 btn-lg">Register</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Page -->
+    <div id="dashboardPage" class="page-container" style="display:none;">
+        <div class="container mt-5 pb-5">
+            <h1 class="mb-4">Welcome, <span id="userName">User</span>! 👋</h1>
+            
+            <!-- Stats -->
+            <div class="row mb-4" id="statsContainer">
+                <div class="col-md-3">
+                    <div class="dashboard-card text-center">
+                        <h3 id="stat1">0</h3>
+                        <p class="text-muted" id="stat1Label">Stat</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="dashboard-card text-center">
+                        <h3 id="stat2">0</h3>
+                        <p class="text-muted" id="stat2Label">Stat</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="dashboard-card text-center">
+                        <h3 id="stat3">0</h3>
+                        <p class="text-muted" id="stat3Label">Stat</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="dashboard-card text-center">
+                        <h3 id="stat4">0</h3>
+                        <p class="text-muted" id="stat4Label">Stat</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="row mb-4">
+                <div class="col-md-12">
+                    <div class="dashboard-card">
+                        <h3>Quick Actions</h3>
+                        <div id="quickActions" class="d-grid gap-2 d-sm-flex"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="dashboard-card">
+                        <h3>Recent Activity</h3>
+                        <div id="recentActivity"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Jobs Page -->
+    <div id="jobsPage" class="page-container" style="display:none;">
+        <div class="container mt-5 pb-5">
+            <h1 class="mb-4">Job Listings 💼</h1>
+            
+            <!-- Search & Filter -->
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <input type="text" id="searchJobs" class="form-control" placeholder="Search jobs..." onkeyup="filterJobs()">
+                </div>
+                <div class="col-md-6">
+                    <select id="filterLocation" class="form-control" onchange="filterJobs()">
+                        <option value="">All Locations</option>
+                        <option value="New York">New York</option>
+                        <option value="San Francisco">San Francisco</option>
+                        <option value="London">London</option>
+                        <option value="Remote">Remote</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Jobs List -->
+            <div class="row" id="jobsList"></div>
+        </div>
+    </div>
+
+    <!-- Profile Page -->
+    <div id="profilePage" class="page-container" style="display:none;">
+        <div class="container mt-5 pb-5">
+            <h1 class="mb-4">My Profile 👤</h1>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="profile-header">
+                        <h2 id="profileName">User</h2>
+                    </div>
+                </div>
+                <div class="col-md-9" id="profileContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Applications Page -->
+    <div id="applicationsPage" class="page-container" style="display:none;">
+        <div class="container mt-5 pb-5">
+            <h1 class="mb-4">My Applications 📋</h1>
+            <div class="row">
+                <div class="col-md-12" id="applicationsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Post Job Page -->
+    <div id="postJobPage" class="page-container" style="display:none;">
+        <div class="container mt-5 pb-5">
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+                    <div class="card p-4 shadow">
+                        <h2 class="mb-4">Post a New Job 📢</h2>
+                        <form id="postJobForm" onsubmit="handlePostJob(event)">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label>Job Title *</label>
+                                    <input type="text" id="jobTitle" class="form-control" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label>Location *</label>
+                                    <input type="text" id="jobLocation" class="form-control" required>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label>Job Type *</label>
+                                    <select id="jobType" class="form-control" required>
+                                        <option>Full-time</option>
+                                        <option>Part-time</option>
+                                        <option>Contract</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label>Salary *</label>
+                                    <input type="text" id="jobSalary" class="form-control" required>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label>Description *</label>
+                                <textarea id="jobDescription" class="form-control" rows="4" required></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label>Qualifications *</label>
+                                <textarea id="jobQualifications" class="form-control" rows="3" required></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label>Responsibilities *</label>
+                                <textarea id="jobResponsibilities" class="form-control" rows="3" required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-success btn-lg w-100">Post Job</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Manage Users Page (Admin) -->
+    <div id="manageUsersPage" class="page-container" style="display:none;">
+        <div class="container mt-5 pb-5">
+            <h1 class="mb-4">Manage Users 👥</h1>
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <input type="text" id="searchUsers" class="form-control" placeholder="Search users..." onkeyup="loadUsers()">
+                </div>
+                <div class="col-md-6">
+                    <select id="filterRole" class="form-control" onchange="loadUsers()">
+                        <option value="">All Users</option>
+                        <option value="candidate">Candidates</option>
+                        <option value="employer">Employers</option>
+                    </select>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <table class="table table-striped" id="usersTable">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Job Detail Modal -->
+    <div class="modal fade" id="jobModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalJobTitle"></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="jobDetails"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" id="applyBtn" onclick="applyJob()">Apply</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentUser = null;
+        let allJobs = [];
+        let selectedJobId = null;
+
+        // Initialize app
+        function initApp() {
+            currentUser = JSON.parse(sessionStorage.getItem("currentUser"));
+            if (currentUser) {
+                showPage('dashboard');
+            } else {
+                showPage('home');
+            }
+            updateNavigation();
+        }
+
+        // Update navigation based on role
+        function updateNavigation() {
+            const navItems = {
+                navDashboard: true,
+                navJobs: currentUser?.role === 'candidate',
+                navProfile: true,
+                navApplications: currentUser?.role === 'candidate',
+                navPostJob: currentUser?.role === 'employer',
+                navManageUsers: currentUser?.role === 'admin',
+                logoutBtn: !!currentUser
+            };
+
+            for (let [id, show] of Object.entries(navItems)) {
+                const elem = document.getElementById(id);
+                if (elem) elem.style.display = show ? '' : 'none';
+            }
+        }
+
+        // Page management
+        function showPage(page) {
+            document.querySelectorAll('.page-container').forEach(p => p.style.display = 'none');
+            const pageMap = {
+                home: 'homePage',
+                dashboard: 'dashboardPage',
+                jobs: 'jobsPage',
+                profile: 'profilePage',
+                applications: 'applicationsPage',
+                postJob: 'postJobPage',
+                manageUsers: 'manageUsersPage'
+            };
+            
+            const pageId = pageMap[page];
+            if (pageId) {
+                document.getElementById(pageId).style.display = 'block';
+                if (page === 'dashboard') loadDashboard();
+                if (page === 'jobs') loadJobs();
+                if (page === 'profile') loadProfile();
+                if (page === 'applications') loadApplications();
+                if (page === 'manageUsers') loadUsers();
+            }
+        }
+
+        // Authentication
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const role = document.getElementById('loginRole').value;
+
+            if (role === 'admin' && email === 'admin@jobportal.com' && password === 'admin123') {
+                currentUser = { email, name: 'Admin', role };
+                sessionStorage.setItem('currentUser', JSON.stringify(currentUser));
+                updateNavigation();
+                showPage('dashboard');
+                alert('Admin login successful!');
+            } else {
+                const users = JSON.parse(localStorage.getItem('users')) || [];
+                const user = users.find(u => u.email === email && u.password === password && u.role === role);
+                if (user) {
+                    currentUser = user;
+                    sessionStorage.setItem('currentUser', JSON.stringify(currentUser));
+                    updateNavigation();
+                    showPage('dashboard');
+                    alert('Login successful!');
+                } else {
+                    document.getElementById('loginError').innerHTML = '<div class="alert alert-danger">Invalid credentials!</div>';
+                }
+            }
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('regName').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            const role = document.getElementById('regRole').value;
+
+            if (password.length < 6) {
+                document.getElementById('registerError').innerHTML = '<div class="alert alert-danger">Password min 6 chars!</div>';
+                return;
+            }
+
+            let users = JSON.parse(localStorage.getItem('users')) || [];
+            if (users.find(u => u.email === email)) {
+                document.getElementById('registerError').innerHTML = '<div class="alert alert-danger">Email already exists!</div>';
+                return;
+            }
+
+            users.push({ name, email, password, role });
+            localStorage.setItem('users', JSON.stringify(users));
+            alert('Registration successful! Now login.');
+            switchTab('login');
+            document.getElementById('loginForm').reset();
+        }
+
+        function logout() {
+            sessionStorage.removeItem('currentUser');
+            currentUser = null;
+            updateNavigation();
+            showPage('home');
+        }
+
+        // Dashboard
+        function loadDashboard() {
+            document.getElementById('userName').textContent = currentUser.name;
+
+            if (currentUser.role === 'candidate') {
+                const applications = JSON.parse(localStorage.getItem('applications')) || [];
+                const myApps = applications.filter(a => a.userId === currentUser.email);
+                
+                document.getElementById('stat1Label').textContent = 'Jobs Applied';
+                document.getElementById('stat1').textContent = myApps.length;
+                document.getElementById('stat2Label').textContent = 'Applied';
+                document.getElementById('stat2').textContent = myApps.filter(a => a.status === 'Applied').length;
+                document.getElementById('stat3Label').textContent = 'Accepted';
+                document.getElementById('stat3').textContent = myApps.filter(a => a.status === 'Accepted').length;
+                document.getElementById('stat4Label').textContent = 'Rejected';
+                document.getElementById('stat4').textContent = myApps.filter(a => a.status === 'Rejected').length;
+
+                document.getElementById('quickActions').innerHTML = `
+                    <a href="#" onclick="showPage('jobs')" class="btn btn-primary">Browse Jobs</a>
+                    <a href="#" onclick="showPage('profile')" class="btn btn-info">Update Profile</a>
+                    <a href="#" onclick="showPage('applications')" class="btn btn-success">View Applications</a>
+                `;
+            } else if (currentUser.role === 'employer') {
+                const jobs = JSON.parse(localStorage.getItem('jobs')) || [];
+                const myJobs = jobs.filter(j => j.postedBy === currentUser.email);
+                const applications = JSON.parse(localStorage.getItem('applications')) || [];
+                const myApps = applications.filter(a => myJobs.some(j => j.id === a.jobId));
+
+                document.getElementById('stat1Label').textContent = 'Jobs Posted';
+                document.getElementById('stat1').textContent = myJobs.length;
+                document.getElementById('stat2Label').textContent = 'Applications';
+                document.getElementById('stat2').textContent = myApps.length;
+                document.getElementById('stat3Label').textContent = 'Active';
+                document.getElementById('stat3').textContent = myJobs.filter(j => j.active !== false).length;
+                document.getElementById('stat4Label').textContent = 'Candidates';
+                document.getElementById('stat4').textContent = myApps.length;
+
+                document.getElementById('quickActions').innerHTML = `
+                    <a href="#" onclick="showPage('postJob')" class="btn btn-success">Post Job</a>
+                    <a href="#" onclick="showPage('profile')" class="btn btn-info">Company Profile</a>
+                    <a href="#" onclick="showPage('applications')" class="btn btn-primary">View Applications</a>
+                `;
+            } else if (currentUser.role === 'admin') {
+                const users = JSON.parse(localStorage.getItem('users')) || [];
+                const jobs = JSON.parse(localStorage.getItem('jobs')) || [];
+                const applications = JSON.parse(localStorage.getItem('applications')) || [];
+
+                document.getElementById('stat1Label').textContent = 'Total Users';
+                document.getElementById('stat1').textContent = users.length;
+                document.getElementById('stat2Label').textContent = 'Jobs';
+                document.getElementById('stat2').textContent = jobs.length;
+                document.getElementById('stat3Label').textContent = 'Applications';
+                document.getElementById('stat3').textContent = applications.length;
+                document.getElementById('stat4Label').textContent = 'Candidates';
+                document.getElementById('stat4').textContent = users.filter(u => u.role === 'candidate').length;
+
+                document.getElementById('quickActions').innerHTML = `
+                    <a href="#" onclick="showPage('manageUsers')" class="btn btn-primary">Manage Users</a>
+                    <a href="#" onclick="alert('Statistics page')" class="btn btn-info">Statistics</a>
+                `;
+            }
+        }
+
+        // Jobs
+        function loadJobs() {
+            allJobs = JSON.parse(localStorage.getItem('jobs')) || [
+                { id: 1, title: 'Senior Developer', company: 'Tech Corp', location: 'San Francisco', salary: '$120k-$180k', description: 'Senior dev needed', qualifications: '5+ years', responsibilities: 'Design and dev', postedBy: 'tech@corp.com', active: true, postedDate: new Date().toISOString(), type: 'Full-time' },
+                { id: 2, title: 'UI Designer', company: 'Design Studio', location: 'New York', salary: '$80k-$120k', description: 'Creative designer', qualifications: '3+ years', responsibilities: 'UI/UX design', postedBy: 'design@studio.com', active: true, postedDate: new Date().toISOString(), type: 'Full-time' },
+                { id: 3, title: 'Data Scientist', company: 'Data Inc', location: 'Remote', salary: '$100k-$150k', description: 'ML engineer', qualifications: 'Python, ML', responsibilities: 'Build models', postedBy: 'data@inc.com', active: true, postedDate: new Date().toISOString(), type: 'Full-time' }
+            ];
+            filterJobs();
+        }
+
+        function filterJobs() {
+            const search = document.getElementById('searchJobs').value.toLowerCase();
+            const location = document.getElementById('filterLocation').value;
+            
+            let filtered = allJobs.filter(j => 
+                (j.title.toLowerCase().includes(search) || j.company.toLowerCase().includes(search)) &&
+                (!location || j.location === location)
+            );
+
+            const container = document.getElementById('jobsList');
+            container.innerHTML = filtered.map(job => `
+                <div class="col-md-6 mb-4">
+                    <div class="card job-card">
+                        <div class="card-body">
+                            <h5 class="card-title">${job.title}</h5>
+                            <p class="card-text text-muted">${job.company}</p>
+                            <p class="card-text"><small>📍 ${job.location} | 💼 ${job.type}</small></p>
+                            <p class="card-text"><strong>${job.salary}</strong></p>
+                            <button class="btn btn-primary btn-sm" onclick="viewJobDetail(${job.id})">View Details</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function viewJobDetail(jobId) {
+            const job = allJobs.find(j => j.id === jobId);
+            selectedJobId = jobId;
+            document.getElementById('modalJobTitle').textContent = job.title;
+            document.getElementById('jobDetails').innerHTML = `
+                <p><strong>Company:</strong> ${job.company}</p>
+                <p><strong>Location:</strong> ${job.location}</p>
+                <p><strong>Salary:</strong> ${job.salary}</p>
+                <p><strong>Type:</strong> ${job.type}</p>
+                <p><strong>Description:</strong> ${job.description}</p>
+                <p><strong>Qualifications:</strong> ${job.qualifications}</p>
+                <p><strong>Responsibilities:</strong> ${job.responsibilities}</p>
+            `;
+            new bootstrap.Modal(document.getElementById('jobModal')).show();
+        }
+
+        function applyJob() {
+            if (currentUser.role !== 'candidate') {
+                alert('Only candidates can apply!');
+                return;
+            }
+
+            const job = allJobs.find(j => j.id === selectedJobId);
+            let applications = JSON.parse(localStorage.getItem('applications')) || [];
+            
+            if (applications.some(a => a.jobId === selectedJobId && a.userId === currentUser.email)) {
+                alert('Already applied!');
+                return;
+            }
+
+            applications.push({
+                jobId: selectedJobId,
+                jobTitle: job.title,
+                company: job.company,
+                userId: currentUser.email,
+                appliedDate: new Date().toISOString(),
+                status: 'Applied'
+            });
+
+            localStorage.setItem('applications', JSON.stringify(applications));
+            alert('Applied successfully!');
+            bootstrap.Modal.getInstance(document.getElementById('jobModal')).hide();
+        }
+
+        // Profile
+        function loadProfile() {
+            const profiles = JSON.parse(localStorage.getItem('profiles')) || {};
+            const profile = profiles[currentUser.email] || {};
+
+            document.getElementById('profileName').textContent = currentUser.name;
+            
+            if (currentUser.role === 'candidate') {
+                document.getElementById('profileContent').innerHTML = `
+                    <div class="profile-section">
+                        <h3>Personal Information</h3>
+                        <form onsubmit="saveProfile(event)">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label>Full Name</label>
+                                    <input type="text" id="fullName" class="form-control" value="${profile.fullName || currentUser.name}">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label>Email</label>
+                                    <input type="email" class="form-control" readonly value="${currentUser.email}">
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label>Phone</label>
+                                    <input type="tel" id="phone" class="form-control" value="${profile.phone || ''}">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label>Location</label>
+                                    <input type="text" id="location" class="form-control" value="${profile.location || ''}">
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label>Professional Headline</label>
+                                <input type="text" id="headline" class="form-control" value="${profile.headline || ''}">
+                            </div>
+                            <div class="mb-3">
+                                <label>Summary</label>
+                                <textarea id="summary" class="form-control" rows="4">${profile.summary || ''}</textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label>Skills (comma-separated)</label>
+                                <input type="text" id="skills" class="form-control" value="${profile.skills || ''}">
+                            </div>
+                            <div class="mb-3">
+                                <label>LinkedIn</label>
+                                <input type="url" id="linkedin" class="form-control" value="${profile.linkedin || ''}">
+                            </div>
+                            <div class="mb-3">
+                                <label>GitHub</label>
+                                <input type="url" id="github" class="form-control" value="${profile.github || ''}">
+                            </div>
+                            <button type="submit" class="btn btn-primary">Save Profile</button>
+                        </form>
+                    </div>
+                `;
+            } else if (currentUser.role === 'employer') {
+                document.getElementById('profileContent').innerHTML = `
+                    <div class="profile-section">
+                        <h3>Company Information</h3>
+                        <form onsubmit="saveCompanyProfile(event)">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label>Company Name</label>
+                                    <input type="text" id="companyName" class="form-control" value="${profile.companyName || currentUser.name}">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label>Industry</label>
+                                    <input type="text" id="industry" class="form-control" value="${profile.industry || ''}">
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label>Phone</label>
+                                    <input type="tel" id="companyPhone" class="form-control" value="${profile.phone || ''}">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label>Website</label>
+                                    <input type="url" id="website" class="form-control" value="${profile.website || ''}">
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label>Description</label>
+                                <textarea id="companyDesc" class="form-control" rows="4">${profile.description || ''}</textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label>LinkedIn</label>
+                                <input type="url" id="companyLinkedin" class="form-control" value="${profile.linkedin || ''}">
+                            </div>
+                            <button type="submit" class="btn btn-primary">Save Company Profile</button>
+                        </form>
+                    </div>
+                `;
+            }
+        }
+
+        function saveProfile(e) {
+            e.preventDefault();
+            let profiles = JSON.parse(localStorage.getItem('profiles')) || {};
+            profiles[currentUser.email] = {
+                fullName: document.getElementById('fullName').value,
+                phone: document.getElementById('phone').value,
+                location: document.getElementById('location').value,
+                headline: document.getElementById('headline').value,
+                summary: document.getElementById('summary').value,
+                skills: document.getElementById('skills').value,
+                linkedin: document.getElementById('linkedin').value,
+                github: document.getElementById('github').value
+            };
+            localStorage.setItem('profiles', JSON.stringify(profiles));
+            alert('Profile saved!');
+        }
+
+        function saveCompanyProfile(e) {
+            e.preventDefault();
+            let profiles = JSON.parse(localStorage.getItem('profiles')) || {};
+            profiles[currentUser.email] = {
+                companyName: document.getElementById('companyName').value,
+                industry: document.getElementById('industry').value,
+                phone: document.getElementById('companyPhone').value,
+                website: document.getElementById('website').value,
+                description: document.getElementById('companyDesc').value,
+                linkedin: document.getElementById('companyLinkedin').value
+            };
+            localStorage.setItem('profiles', JSON.stringify(profiles));
+            alert('Company profile saved!');
+        }
+
+        // Applications
+        function loadApplications() {
+            const applications = JSON.parse(localStorage.getItem('applications')) || [];
+            
+            if (currentUser.role === 'candidate') {
+                const myApps = applications.filter(a => a.userId === currentUser.email);
+                document.getElementById('applicationsList').innerHTML = myApps.length ? myApps.map(app => `
+                    <div class="col-md-12 mb-3">
+                        <div class="dashboard-card">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <h5>${app.jobTitle}</h5>
+                                    <p class="text-muted">${app.company}</p>
+                                    <small>Applied: ${new Date(app.appliedDate).toLocaleDateString()}</small>
+                                </div>
+                                <div class="col-md-4 text-end">
+                                    <span class="badge bg-info">${app.status}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('') : '<div class="alert alert-info">No applications yet</div>';
+            } else if (currentUser.role === 'employer') {
+                const jobs = JSON.parse(localStorage.getItem('jobs')) || [];
+                const myJobs = jobs.filter(j => j.postedBy === currentUser.email);
+                const myApps = applications.filter(a => myJobs.some(j => j.id === a.jobId));
+                
+                document.getElementById('applicationsList').innerHTML = myApps.length ? myApps.map(app => `
+                    <div class="col-md-12 mb-3">
+                        <div class="dashboard-card">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <h5>${app.jobTitle}</h5>
+                                    <p class="text-muted">From: ${app.userId}</p>
+                                    <small>Applied: ${new Date(app.appliedDate).toLocaleDateString()}</small>
+                                </div>
+                                <div class="col-md-4 text-end">
+                                    <span class="badge bg-info">${app.status}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('') : '<div class="alert alert-info">No applications yet</div>';
+            }
+        }
+
+        // Post Job
+        function handlePostJob(e) {
+            e.preventDefault();
+            const job = {
+                id: Date.now(),
+                title: document.getElementById('jobTitle').value,
+                location: document.getElementById('jobLocation').value,
+                type: document.getElementById('jobType').value,
+                salary: document.getElementById('jobSalary').value,
+                description: document.getElementById('jobDescription').value,
+                qualifications: document.getElementById('jobQualifications').value,
+                responsibilities: document.getElementById('jobResponsibilities').value,
+                postedBy: currentUser.email,
+                company: currentUser.name,
+                postedDate: new Date().toISOString(),
+                active: true
+            };
+
+            let jobs = JSON.parse(localStorage.getItem('jobs')) || [];
+            jobs.push(job);
+            localStorage.setItem('jobs', JSON.stringify(jobs));
+            alert('Job posted successfully!');
+            document.getElementById('postJobForm').reset();
+            showPage('dashboard');
+        }
+
+        // Manage Users (Admin)
+        function loadUsers() {
+            const search = document.getElementById('searchUsers')?.value.toLowerCase() || '';
+            const role = document.getElementById('filterRole')?.value || '';
+            
+            let users = JSON.parse(localStorage.getItem('users')) || [];
+            users = users.filter(u => 
+                (u.name.toLowerCase().includes(search) || u.email.toLowerCase().includes(search)) &&
+                (!role || u.role === role)
+            );
+
+            const tbody = document.getElementById('usersTableBody');
+            tbody.innerHTML = users.map((user, idx) => `
+                <tr>
+                    <td>${user.name}</td>
+                    <td>${user.email}</td>
+                    <td><span class="badge bg-primary">${user.role}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-warning" onclick="editUser(${idx})">Edit</button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteUser(${idx})">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function editUser(idx) {
+            let users = JSON.parse(localStorage.getItem('users')) || [];
+            const newName = prompt('Edit name:', users[idx].name);
+            if (newName) {
+                users[idx].name = newName;
+                localStorage.setItem('users', JSON.stringify(users));
+                loadUsers();
+            }
+        }
+
+        function deleteUser(idx) {
+            if (confirm('Delete this user?')) {
+                let users = JSON.parse(localStorage.getItem('users')) || [];
+                users.splice(idx, 1);
+                localStorage.setItem('users', JSON.stringify(users));
+                loadUsers();
+            }
+        }
+
+        // Helper functions
+        function switchTab(tab) {
+            document.getElementById('loginTab').style.display = tab === 'login' ? 'block' : 'none';
+            document.getElementById('registerTab').style.display = tab === 'register' ? 'block' : 'none';
+        }
+
+        function goHome() {
+            if (currentUser) showPage('dashboard');
+            else showPage('home');
+        }
+
+        // Initialize
+        window.addEventListener('load', initApp);
+    </script>
+</body>
+</html>

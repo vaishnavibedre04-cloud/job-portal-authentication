@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Jobs - Job Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container">
+            <a class="navbar-brand" href="#">💼 JobPortal</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="dashboard-employer.html">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="post-job.html">Post Job</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="manage-jobs.html">Manage Jobs</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="view-applications.html">Applications</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="profile-employer.html">Company Profile</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="index.html" id="logoutBtn">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5 pb-5">
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <h1>Manage Your Job Listings 📋</h1>
+                <a href="post-job.html" class="btn btn-success mt-3">Post New Job</a>
+            </div>
+        </div>
+
+        <!-- Jobs List -->
+        <div class="row" id="jobsList">
+            <div class="col-md-12">
+                <p class="text-muted">Loading jobs...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Job Modal -->
+    <div class="modal fade" id="editJobModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Job Listing</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editJobForm">
+                        <h6 class="mb-3">Job Details</h6>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label>Job Title *</label>
+                                <input type="text" id="editTitle" class="form-control" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label>Job Type *</label>
+                                <select id="editType" class="form-control" required>
+                                    <option value="">Select Type</option>
+                                    <option value="Full-time">Full-time</option>
+                                    <option value="Part-time">Part-time</option>
+                                    <option value="Contract">Contract</option>
+                                    <option value="Temporary">Temporary</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label>Location *</label>
+                                <input type="text" id="editLocation" class="form-control" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label>Salary Range *</label>
+                                <input type="text" id="editSalary" class="form-control" placeholder="e.g., $80,000 - $120,000" required>
+                            </div>
+                        </div>
+
+                        <h6 class="mb-3 mt-4">Job Description</h6>
+
+                        <div class="mb-3">
+                            <label>Job Description *</label>
+                            <textarea id="editDescription" class="form-control" rows="3" required></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label>Qualifications *</label>
+                            <textarea id="editQualifications" class="form-control" rows="3" required></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label>Responsibilities *</label>
+                            <textarea id="editResponsibilities" class="form-control" rows="3" required></textarea>
+                        </div>
+
+                        <h6 class="mb-3 mt-4">Additional Details</h6>
+
+                        <div class="mb-3">
+                            <label>Required Skills (comma-separated)</label>
+                            <input type="text" id="editSkills" class="form-control" placeholder="e.g., JavaScript, React, Node.js">
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label>Experience Required (years)</label>
+                                <input type="number" id="editExperience" class="form-control">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label>Number of Positions</label>
+                                <input type="number" id="editPositions" class="form-control" value="1">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label>Application Deadline</label>
+                            <input type="date" id="editDeadline" class="form-control">
+                        </div>
+
+                        <div class="mb-3">
+                            <label>Benefits</label>
+                            <input type="text" id="editBenefits" class="form-control" placeholder="e.g., Health Insurance, 401k, Flexible Hours">
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let allJobs = [];
+        let editingJobId = null;
+
+        function loadJobs() {
+            const currentUser = JSON.parse(sessionStorage.getItem("currentUser"));
+            if (!currentUser || currentUser.role !== "employer") {
+                window.location.href = "index.html";
+                return;
+            }
+
+            allJobs = JSON.parse(localStorage.getItem("jobs")) || [];
+            const employerJobs = allJobs.filter(job => job.postedBy === currentUser.email);
+            displayJobs(employerJobs);
+        }
+
+        function displayJobs(jobs) {
+            const container = document.getElementById("jobsList");
+            if (jobs.length === 0) {
+                container.innerHTML = '<div class="col-md-12"><p class="text-muted">No jobs posted yet. <a href="post-job.html">Post a job</a></p></div>';
+                return;
+            }
+
+            container.innerHTML = jobs.map(job => `
+                <div class="col-md-12 mb-3">
+                    <div class="dashboard-card">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <h5>${job.title}</h5>
+                                <p class="text-muted">📍 ${job.location} | 💼 ${job.type}</p>
+                                <p><strong>💰 ${job.salary}</strong></p>
+                                <small class="text-muted">
+                                    📊 Experience: ${job.experience || 'Not specified'} years | 
+                                    📋 Positions: ${job.positions || 1} | 
+                                    🎓 Skills: ${job.skills ? job.skills.substring(0, 40) + '...' : 'See details'}
+                                </small>
+                                <br>
+                                <small class="text-muted">Posted: ${new Date(job.postedDate).toLocaleDateString()}</small>
+                                <br>
+                                <span class="badge ${job.active ? 'bg-success' : 'bg-secondary'} me-2">${job.active ? 'Active' : 'Inactive'}</span>
+                                ${job.deadline ? `<span class="badge bg-info">Deadline: ${new Date(job.deadline).toLocaleDateString()}</span>` : ''}
+                            </div>
+                            <div class="col-md-4 text-end">
+                                <button class="btn btn-sm btn-primary mb-2" onclick="editJob(${job.id})">✏️ Edit</button>
+                                <button class="btn btn-sm btn-warning mb-2" onclick="toggleStatus(${job.id})">
+                                    ${job.active ? '⏸️ Deactivate' : '▶️ Activate'}
+                                </button>
+                                <button class="btn btn-sm btn-danger mb-2" onclick="deleteJob(${job.id})">🗑️ Delete</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function editJob(jobId) {
+            editingJobId = jobId;
+            const job = allJobs.find(j => j.id === jobId);
+            
+            document.getElementById("editTitle").value = job.title;
+            document.getElementById("editType").value = job.type;
+            document.getElementById("editLocation").value = job.location;
+            document.getElementById("editSalary").value = job.salary;
+            document.getElementById("editDescription").value = job.description;
+            document.getElementById("editQualifications").value = job.qualifications;
+            document.getElementById("editResponsibilities").value = job.responsibilities;
+            document.getElementById("editSkills").value = job.skills || '';
+            document.getElementById("editExperience").value = job.experience || '';
+            document.getElementById("editPositions").value = job.positions || 1;
+            document.getElementById("editDeadline").value = job.deadline || '';
+            document.getElementById("editBenefits").value = job.benefits || '';
+
+            new bootstrap.Modal(document.getElementById("editJobModal")).show();
+        }
+
+        function toggleStatus(jobId) {
+            const job = allJobs.find(j => j.id === jobId);
+            job.active = !job.active;
+            localStorage.setItem("jobs", JSON.stringify(allJobs));
+            loadJobs();
+        }
+
+        function deleteJob(jobId) {
+            if (confirm("Are you sure you want to delete this job?")) {
+                allJobs = allJobs.filter(j => j.id !== jobId);
+                localStorage.setItem("jobs", JSON.stringify(allJobs));
+                loadJobs();
+                alert("Job deleted successfully!");
+            }
+        }
+
+        document.getElementById("editJobForm").addEventListener("submit", function(e) {
+            e.preventDefault();
+            const job = allJobs.find(j => j.id === editingJobId);
+            
+            job.title = document.getElementById("editTitle").value;
+            job.type = document.getElementById("editType").value;
+            job.location = document.getElementById("editLocation").value;
+            job.salary = document.getElementById("editSalary").value;
+            job.description = document.getElementById("editDescription").value;
+            job.qualifications = document.getElementById("editQualifications").value;
+            job.responsibilities = document.getElementById("editResponsibilities").value;
+            job.skills = document.getElementById("editSkills").value;
+            job.experience = document.getElementById("editExperience").value;
+            job.positions = document.getElementById("editPositions").value;
+            job.deadline = document.getElementById("editDeadline").value;
+            job.benefits = document.getElementById("editBenefits").value;
+
+            localStorage.setItem("jobs", JSON.stringify(allJobs));
+            bootstrap.Modal.getInstance(document.getElementById("editJobModal")).hide();
+            loadJobs();
+            alert("Job updated successfully!");
+        });
+
+        window.addEventListener('load', loadJobs);
+    </script>
+</body>
+</html>

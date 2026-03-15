@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employer Dashboard | JobPortal</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:400,600,700&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root {
+      --gradient: linear-gradient(90deg, #4f46e5 0%, #7c3aed 100%);
+      --gradient2: linear-gradient(135deg, #6366f1 0%, #a21caf 100%);
+      --primary: #7c3aed;
+      --primary-dark: #4f46e5;
+      --bg: #f4f6f9;
+      --card: #fff;
+      --shadow: 0 4px 24px rgba(80, 80, 120, 0.08);
+      --radius: 10px;
+      --text: #1e293b;
+      --muted: #64748b;
+      --sidebar-width: 230px;
+      --navbar-height: 60px;
+    }
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .navbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--navbar-height);
+      background: var(--gradient);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 100;
+      box-shadow: var(--shadow);
+      padding: 0 32px;
+    }
+    .navbar .logo {
+      font-size: 1.5rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .navbar .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    .navbar .icon-btn {
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 1.2rem;
+      cursor: pointer;
+      margin: 0 4px;
+      transition: color 0.2s;
+    }
+    .navbar .icon-btn:hover {
+      color: #e0e7ff;
+    }
+    .navbar .profile-dropdown {
+      position: relative;
+      display: inline-block;
+    }
+    .navbar .profile-pic {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: #fff;
+      object-fit: cover;
+      border: 2px solid #a21caf;
+      cursor: pointer;
+    }
+    .navbar .dropdown-content {
+      display: none;
+      position: absolute;
+      right: 0;
+      background: #fff;
+      color: var(--text);
+      min-width: 160px;
+      box-shadow: var(--shadow);
+      border-radius: var(--radius);
+      z-index: 1;
+      margin-top: 8px;
+    }
+    .navbar .dropdown-content a {
+      color: var(--text);
+      padding: 12px 16px;
+      text-decoration: none;
+      display: block;
+      border-radius: var(--radius);
+      transition: background 0.2s;
+    }
+    .navbar .dropdown-content a:hover {
+      background: #f3f4f6;
+    }
+    .navbar .profile-dropdown:hover .dropdown-content {
+      display: block;
+    }
+    .dashboard-layout {
+      display: flex;
+      min-height: 100vh;
+      padding-top: var(--navbar-height);
+    }
+    .sidebar {
+      width: var(--sidebar-width);
+      background: var(--gradient2);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      padding: 24px 0 0 0;
+      position: fixed;
+      top: var(--navbar-height);
+      left: 0;
+      bottom: 0;
+      z-index: 10;
+      box-shadow: var(--shadow);
+      transition: width 0.2s;
+    }
+    .sidebar .menu {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .sidebar .menu-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 28px;
+      font-size: 1.05rem;
+      font-weight: 500;
+      color: #fff;
+      border: none;
+      background: none;
+      cursor: pointer;
+      border-radius: 8px 0 0 8px;
+      transition: background 0.18s, color 0.18s;
+      text-align: left;
+      text-decoration: none;
+    }
+    .sidebar .menu-item.active,
+    .sidebar .menu-item:hover {
+      background: rgba(255,255,255,0.13);
+      color: #fff;
+    }
+    .main-content {
+      flex: 1 1 0%;
+      margin-left: var(--sidebar-width);
+      padding: 36px 32px 32px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      height: calc(100vh - var(--navbar-height));
+      overflow-y: auto;
+    }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+    .stat-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px 20px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      min-width: 0;
+    }
+    .stat-card .stat-label {
+      color: var(--muted);
+      font-size: 1rem;
+      font-weight: 500;
+    }
+    .stat-card .stat-value {
+      font-size: 2.1rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .table-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px 16px;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 1rem;
+    }
+    th, td {
+      padding: 12px 10px;
+      text-align: left;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      background: #f8fafc;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    .btn-gradient {
+      background: var(--gradient2);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 24px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(124, 58, 237, 0.08);
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+    .btn-gradient:hover {
+      background: linear-gradient(135deg, #7c3aed 0%, #6366f1 100%);
+      box-shadow: 0 4px 16px rgba(124, 58, 237, 0.13);
+    }
+    @media (max-width: 900px) {
+      .dashboard-layout {
+        flex-direction: column;
+      }
+      .sidebar {
+        position: static;
+        width: 100%;
+        flex-direction: row;
+        padding: 0;
+        height: auto;
+        box-shadow: none;
+      }
+      .main-content {
+        margin-left: 0;
+        padding: 24px 6px;
+      }
+    }
+    @media (max-width: 600px) {
+      .navbar {
+        padding: 0 8px;
+      }
+      .main-content {
+        padding: 12px 2px;
+      }
+      .sidebar .menu-item {
+        padding: 10px 10px;
+        font-size: 0.98rem;
+      }
+      .card-grid {
+        gap: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="navbar">
+    <div class="logo">💼 JobPortal</div>
+    <div class="nav-actions">
+      <button class="icon-btn" title="Notifications"><i class="fa-regular fa-bell"></i></button>
+      <div class="profile-dropdown">
+        <img src="https://randomuser.me/api/portraits/men/32.jpg" class="profile-pic" alt="Profile">
+        <div class="dropdown-content">
+          <a href="#">Profile</a>
+          <a href="#">Settings</a>
+          <a href="#">Logout</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="dashboard-layout">
+    <nav class="sidebar">
+      <ul class="menu" style="list-style:none;padding:0;margin:0;">
+        <li class="menu-item active" data-section="dashboard-section"><i class="fa-solid fa-gauge"></i> Dashboard</li>
+        <li class="menu-item" data-section="postjob-section"><i class="fa-solid fa-plus"></i> Post Job</li>
+        <li class="menu-item" data-section="managejobs-section"><i class="fa-solid fa-briefcase"></i> Manage Jobs</li>
+        <li class="menu-item" data-section="applications-section"><i class="fa-solid fa-file-lines"></i> Applications</li>
+        <li class="menu-item" data-section="company-section"><i class="fa-solid fa-building"></i> Company Profile</li>
+        <li class="menu-item" data-section="messages-section"><i class="fa-solid fa-envelope"></i> Messages</li>
+        <li class="menu-item" data-section="settings-section"><i class="fa-solid fa-gear"></i> Settings</li>
+        <li class="menu-item" id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i> Logout</li>
+      </ul>
+    </nav>
+    <main class="main-content">
+      <section id="dashboard-section" class="emp-section" style="display:block;">
+        <div class="card-grid">
+          <div class="stat-card"><div class="stat-label">Active Jobs</div><div class="stat-value">12</div></div>
+          <div class="stat-card"><div class="stat-label">Total Applications</div><div class="stat-value">87</div></div>
+          <div class="stat-card"><div class="stat-label">Shortlisted Candidates</div><div class="stat-value">5</div></div>
+        </div>
+        <div class="table-card">
+          <h3>Job Listings</h3>
+          <table>
+            <thead>
+              <tr><th>Job Title</th><th>Type</th><th>Location</th><th>Posted</th><th>Applications</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Frontend Developer</td><td>Full-Time</td><td>Remote</td><td>2026-03-10</td><td>23</td><td><span style="color:green;font-weight:600;">Active</span></td></tr>
+              <tr><td>UI/UX Designer</td><td>Part-Time</td><td>New York</td><td>2026-03-08</td><td>12</td><td><span style="color:green;font-weight:600;">Active</span></td></tr>
+              <tr><td>QA Engineer</td><td>Contract</td><td>London</td><td>2026-03-01</td><td>7</td><td><span style="color:gray;font-weight:600;">Closed</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="postjob-section" class="emp-section" style="display:none;">
+        <div class="table-card">
+          <h3>Post Job</h3>
+          <form id="postJobForm">
+            <div style="margin-bottom:12px;"><input id="jobTitleInput" placeholder="Job Title" style="width:100%;padding:8px;" required></div>
+            <div style="margin-bottom:12px;"><textarea id="jobDescInput" placeholder="Description" style="width:100%;padding:8px;" rows="3" required></textarea></div>
+            <div style="margin-bottom:12px;"><textarea id="jobQualInput" placeholder="Qualifications (comma separated)" style="width:100%;padding:8px;" rows="2" required></textarea></div>
+            <div style="margin-bottom:12px;"><textarea id="jobRespInput" placeholder="Responsibilities (comma separated)" style="width:100%;padding:8px;" rows="2" required></textarea></div>
+            <div style="margin-bottom:12px;"><input id="jobLocationInput" placeholder="Location" style="width:100%;padding:8px;" required></div>
+            <div style="margin-bottom:12px;"><input id="jobSalaryInput" placeholder="Salary Range" style="width:100%;padding:8px;" required></div>
+            <div style="margin-bottom:12px;"><select id="jobTypeInput" style="width:100%;padding:8px;" required>
+              <option value="">Select job type</option>
+              <option>Full-Time</option>
+              <option>Part-Time</option>
+              <option>Internship</option>
+              <option>Remote</option>
+              <option>Hybrid</option>
+            </select></div>
+            <button type="submit" class="btn-gradient">Post Job</button>
+          </form>
+        </div>
+      </section>
+
+      <section id="managejobs-section" class="emp-section" style="display:none;">
+        <div class="table-card">
+          <h3>Manage Jobs</h3>
+          <div id="jobsList">Loading jobs...</div>
+        </div>
+      </section>
+
+      <section id="applications-section" class="emp-section" style="display:none;">
+        <div class="table-card">
+          <h3>Job Applications</h3>
+          <div id="applicationsList">Loading applications...</div>
+        </div>
+      </section>
+
+      <section id="company-section" class="emp-section" style="display:none;">
+        <div class="table-card">
+          <h3>Company Profile</h3>
+          <form id="companyProfileForm">
+            <div style="margin-bottom:12px;"><input id="companyNameInput" placeholder="Company Name" style="width:100%;padding:8px;" required></div>
+            <div style="margin-bottom:12px;"><input id="companyEmailInput" placeholder="Company Email" style="width:100%;padding:8px;" readonly></div>
+            <div style="margin-bottom:12px;"><input id="companyPhoneInput" placeholder="Contact Number" style="width:100%;padding:8px;"></div>
+            <div style="margin-bottom:12px;"><input id="companyLocationInput" placeholder="Location" style="width:100%;padding:8px;"></div>
+            <div style="margin-bottom:12px;"><input id="companyIndustryInput" placeholder="Industry" style="width:100%;padding:8px;"></div>
+            <div style="margin-bottom:12px;"><textarea id="companyDescInput" placeholder="Company Description" style="width:100%;padding:8px;" rows="3"></textarea></div>
+            <button type="submit" class="btn-gradient">Save Company Info</button>
+          </form>
+          <div id="companySummary" style="margin-top:16px;display:none;border:1px solid #eee;padding:16px;border-radius:8px;background:#fafafa;">
+            <h3 id="summaryCompanyName"></h3>
+            <p id="summaryCompanyEmail"></p>
+            <p id="summaryCompanyPhone"></p>
+            <p id="summaryCompanyLocation"></p>
+            <p id="summaryCompanyIndustry"></p>
+            <p id="summaryCompanyDesc"></p>
+          </div>
+        </div>
+      </section>
+
+      <section id="messages-section" class="emp-section" style="display:none;">
+        <div class="table-card"><h3>Messages</h3><p style="color:#64748b;">No messages yet.</p></div>
+      </section>
+
+      <section id="settings-section" class="emp-section" style="display:none;">
+        <div class="table-card"><h3>Settings</h3><p style="color:#64748b;">Settings coming soon.</p></div>
+      </section>
+      <script>
+                // Logout logic for sidebar and dropdown
+                function handleLogout() {
+                  if (confirm('Are you sure you want to logout?')) {
+                    // Clear any session/localStorage as needed
+                    localStorage.removeItem('employerProfile');
+                    localStorage.removeItem('employerJobs');
+                    // Add more keys if needed
+                    window.location.href = 'login.html';
+                  }
+                }
+                document.getElementById('logoutBtn').addEventListener('click', handleLogout);
+                // Dropdown logout link
+                document.querySelectorAll('.dropdown-content a').forEach(function(link) {
+                  if (link.textContent.trim().toLowerCase() === 'logout') {
+                    link.addEventListener('click', handleLogout);
+                  }
+                });
+        // Sidebar navigation logic for employer dashboard
+        const empMenuItems = document.querySelectorAll('.menu-item[data-section]');
+        const empSections = document.querySelectorAll('.emp-section');
+        empMenuItems.forEach(item => {
+          item.addEventListener('click', function() {
+            empMenuItems.forEach(i => i.classList.remove('active'));
+            this.classList.add('active');
+            const target = this.getAttribute('data-section');
+            empSections.forEach(sec => {
+              if (sec.id === target) {
+                sec.style.display = 'block';
+                sec.style.opacity = 0;
+                setTimeout(() => { sec.style.opacity = 1; }, 10);
+              } else {
+                sec.style.opacity = 0;
+                setTimeout(() => { sec.style.display = 'none'; }, 200);
+              }
+            });
+          });
+        });
+        // Fade transition CSS
+        const empStyle = document.createElement('style');
+        empStyle.textContent = `.emp-section { transition: opacity 0.2s; } .menu-item.active { background: rgba(255,255,255,0.18); color: #fff; }`;
+        document.head.appendChild(empStyle);
+
+        // --- Post Job logic ---
+        document.getElementById('postJobForm').addEventListener('submit', function(e) {
+          e.preventDefault();
+          const job = {
+            role: document.getElementById('jobTitleInput').value,
+            description: document.getElementById('jobDescInput').value,
+            qualifications: document.getElementById('jobQualInput').value.split(',').map(s=>s.trim()).filter(Boolean),
+            responsibilities: document.getElementById('jobRespInput').value.split(',').map(s=>s.trim()).filter(Boolean),
+            location: document.getElementById('jobLocationInput').value,
+            salary: document.getElementById('jobSalaryInput').value,
+            jobType: document.getElementById('jobTypeInput').value,
+            createdDate: new Date().toISOString(),
+            id: Date.now()
+          };
+          let jobs = JSON.parse(localStorage.getItem('employerJobs') || '[]');
+          jobs.push(job);
+          localStorage.setItem('employerJobs', JSON.stringify(jobs));
+          alert('Job posted!');
+          this.reset();
+          renderJobs();
+        });
+
+        // --- Manage Jobs logic ---
+        function renderJobs() {
+          const jobs = JSON.parse(localStorage.getItem('employerJobs') || '[]');
+          const container = document.getElementById('jobsList');
+          if (!container) return;
+          if (!jobs.length) {
+            container.innerHTML = '<p style="color:#64748b;">No jobs posted yet.</p>';
+            return;
+          }
+          let html = '<ul style="list-style:none;padding:0;">';
+          jobs.forEach(j => {
+            html += `<li style="padding:12px;border:1px solid #eee;border-radius:10px;margin-bottom:12px;background:#fafafa;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+                <div>
+                  <strong>${j.role}</strong> <span style="color:#6b7280;">(${j.jobType || 'Job'})</span><br>
+                  <small>${j.location || 'Location not set'} • ${j.salary || 'Salary TBD'}</small>
+                </div>
+                <div>
+                  <button class="edit-job" data-id="${j.id}" style="margin-right:8px;">Edit</button>
+                  <button class="delete-job" data-id="${j.id}">Delete</button>
+                </div>
+              </div>
+              <div style="margin-top:8px;color:#4b5563;">${j.description || ''}</div>
+              <div style="margin-top:6px;font-size:13px;color:#6b7280;">Quals: ${(j.qualifications||[]).join(', ') || '—'} | Resp: ${(j.responsibilities||[]).join(', ') || '—'}</div>
+            </li>`;
+          });
+          html += '</ul>';
+          container.innerHTML = html;
+        }
+        document.addEventListener('DOMContentLoaded', renderJobs);
+
+        document.getElementById('jobsList').addEventListener('click', function(e) {
+          if (e.target.classList.contains('delete-job')) {
+            const id = e.target.getAttribute('data-id');
+            let jobs = JSON.parse(localStorage.getItem('employerJobs') || '[]');
+            jobs = jobs.filter(j => j.id != id);
+            localStorage.setItem('employerJobs', JSON.stringify(jobs));
+            renderJobs();
+          }
+          // Edit logic can be added here
+        });
+
+        // --- Applications logic (demo) ---
+        function renderApplications() {
+          const container = document.getElementById('applicationsList');
+          if (!container) return;
+          let apps = JSON.parse(localStorage.getItem('applications') || '[]');
+          if (!apps.length) {
+            container.innerHTML = '<p style="color:#64748b;">No applications yet.</p>';
+            return;
+          }
+          let html = '<table style="width:100%;border-collapse:collapse;"><thead><tr><th>Job</th><th>Applicant</th><th>Email</th><th>Date</th><th>Status</th></tr></thead><tbody>';
+          apps.forEach(a => {
+            html += `<tr><td>${a.jobTitle}</td><td>${a.userName}</td><td>${a.userEmail}</td><td>${new Date(a.date).toLocaleDateString()}</td><td>${a.status || 'Pending'}</td></tr>`;
+          });
+          html += '</tbody></table>';
+          container.innerHTML = html;
+        }
+        document.addEventListener('DOMContentLoaded', renderApplications);
+
+        // --- Company Profile logic (demo) ---
+        document.getElementById('companyProfileForm').addEventListener('submit', function(e) {
+          e.preventDefault();
+          const profile = {
+            companyName: document.getElementById('companyNameInput').value,
+            companyEmail: document.getElementById('companyEmailInput').value,
+            phone: document.getElementById('companyPhoneInput').value,
+            location: document.getElementById('companyLocationInput').value,
+            industry: document.getElementById('companyIndustryInput').value,
+            description: document.getElementById('companyDescInput').value
+          };
+          localStorage.setItem('employerProfile', JSON.stringify(profile));
+          document.getElementById('summaryCompanyName').textContent = profile.companyName;
+          document.getElementById('summaryCompanyEmail').textContent = profile.companyEmail;
+          document.getElementById('summaryCompanyPhone').textContent = profile.phone ? 'Phone: ' + profile.phone : '';
+          document.getElementById('summaryCompanyLocation').textContent = profile.location ? 'Location: ' + profile.location : '';
+          document.getElementById('summaryCompanyIndustry').textContent = profile.industry ? 'Industry: ' + profile.industry : '';
+          document.getElementById('summaryCompanyDesc').textContent = profile.description ? profile.description : '';
+          document.getElementById('companySummary').style.display = 'block';
+        });
+        document.addEventListener('DOMContentLoaded', function() {
+          const profile = JSON.parse(localStorage.getItem('employerProfile') || '{}');
+          if (profile.companyName) {
+            document.getElementById('companyNameInput').value = profile.companyName;
+            document.getElementById('companyEmailInput').value = profile.companyEmail;
+            document.getElementById('companyPhoneInput').value = profile.phone;
+            document.getElementById('companyLocationInput').value = profile.location;
+            document.getElementById('companyIndustryInput').value = profile.industry;
+            document.getElementById('companyDescInput').value = profile.description;
+            document.getElementById('summaryCompanyName').textContent = profile.companyName;
+            document.getElementById('summaryCompanyEmail').textContent = profile.companyEmail;
+            document.getElementById('summaryCompanyPhone').textContent = profile.phone ? 'Phone: ' + profile.phone : '';
+            document.getElementById('summaryCompanyLocation').textContent = profile.location ? 'Location: ' + profile.location : '';
+            document.getElementById('summaryCompanyIndustry').textContent = profile.industry ? 'Industry: ' + profile.industry : '';
+            document.getElementById('summaryCompanyDesc').textContent = profile.description ? profile.description : '';
+            document.getElementById('companySummary').style.display = 'block';
+          }
+        });
+      </script>
+    </main>
+  </div>
+  <!-- Removed duplicate sidebar navigation script to prevent conflicts -->
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-badge {
+      background: var(--primary);
+      color: #fff;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .logout-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .logout-btn:hover {
+      background: #1e4bb8;
+    }
+
+    .theme-toggle {
+      background: none;
+      border: none;
+      font-size: 18px;
+      cursor: pointer;
+      transition: transform 0.22s ease;
+    }
+
+    .theme-toggle:hover {
+      transform: scale(1.1);
+    }
+
+    .main-content {
+      padding: 40px 0;
+    }
+
+    .dashboard-title {
+      font-size: 28px;
+      margin: 0 0 8px;
+      color: var(--text);
+    }
+
+    .dashboard-subtitle {
+      color: var(--text-muted);
+      margin: 0 0 32px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 0;
+    }
+
+    .stat-label {
+      color: var(--text-muted);
+      margin: 8px 0 0;
+      font-size: 13px;
+    }
+
+    .content-section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+    }
+
+    .content-section h2 {
+      margin: 0 0 16px;
+      font-size: 18px;
+      color: var(--text);
+    }
+
+    .content-section p {
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .action-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      margin-top: 12px;
+    }
+
+    .action-btn:hover {
+      background: #1e4bb8;
+    }
+
+    @media (max-width: 640px) {
+      .navbar {
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .user-info {
+        width: 100%;
+        justify-content: space-between;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+      <div class="brand">JobBoard</div>
+      <div class="user-info">
+        <span id="userName" style="font-weight: 600;"></span>
+        <span class="user-badge" id="userRole"></span>
+        <button id="themeToggle" class="theme-toggle" aria-label="toggle theme">🌙</button>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="main-content">
+    <div class="container">
+      <h1 class="dashboard-title">🏢 Employer Dashboard</h1>
+      <p class="dashboard-subtitle" id="welcomeMsg"></p>
+
+      <div class="content-section" id="employerProfileSection">
+        <h2>Company Profile</h2>
+        <div id="employerProfileFormContainer">
+          <form id="employerProfileForm">
+            <div style="margin-bottom:12px;"><input id="companyNameInput" placeholder="Company Name" style="width:100%;padding:8px;" required></div>
+            <div style="margin-bottom:12px;"><input id="companyEmailInput" placeholder="Company Email" style="width:100%;padding:8px;" readonly></div>
+            <div style="margin-bottom:12px;"><input id="companyPhoneInput" placeholder="Contact Number" style="width:100%;padding:8px;"></div>
+            <div style="margin-bottom:12px;"><input id="companyLocationInput" placeholder="Location" style="width:100%;padding:8px;"></div>
+            <div style="margin-bottom:12px;"><input id="companyIndustryInput" placeholder="Industry" style="width:100%;padding:8px;"></div>
+            <div style="margin-bottom:12px;"><textarea id="companyDescInput" placeholder="Company Description" style="width:100%;padding:8px;" rows="3"></textarea></div>
+            <button type="submit" class="action-btn">Save Company Info</button>
+          </form>
+        </div>
+        <div id="companySummary" style="margin-top:16px;display:none;border:1px solid var(--border);padding:16px;border-radius:8px;background:var(--card);">
+          <h3 id="summaryCompanyName"></h3>
+          <p id="summaryCompanyEmail"></p>
+          <p id="summaryCompanyPhone"></p>
+          <p id="summaryCompanyLocation"></p>
+          <p id="summaryCompanyIndustry"></p>
+          <p id="summaryCompanyDesc"></p>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <p class="stat-number" id="activeJobsCount">0</p>
+          <p class="stat-label">Active Jobs</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-number">48</p>
+          <p class="stat-label">Applications</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-number">156</p>
+          <p class="stat-label">Profile Views</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-number">5</p>
+          <p class="stat-label">Interviews Scheduled</p>
+        </div>
+      </div>
+
+        <div class="content-section" id="myJobsSection">
+        <h2>My Job Listings</h2>
+        <button class="action-btn" id="newJobBtn">Post New Job</button>
+        <div id="jobsList" style="margin-top:16px;">Loading jobs...</div>
+
+        <!-- hidden form for create/edit -->
+        <div id="jobFormContainer" style="display:none;margin-top:24px;">
+          <h3 id="jobFormTitle">Post New Job</h3>
+          <form id="jobForm">
+            <input type="hidden" id="jobId" />
+            <div style="margin-bottom:12px;"><input id="jobTitleInput" placeholder="Job Title" style="width:100%;padding:8px;" required></div>
+            <div style="margin-bottom:12px;"><textarea id="jobDescInput" placeholder="Description" style="width:100%;padding:8px;" rows="3" required></textarea></div>
+            <div style="margin-bottom:12px;"><textarea id="jobQualInput" placeholder="Qualifications (comma separated)" style="width:100%;padding:8px;" rows="2" required></textarea></div>
+            <div style="margin-bottom:12px;"><textarea id="jobRespInput" placeholder="Responsibilities (comma separated)" style="width:100%;padding:8px;" rows="2" required></textarea></div>
+            <div style="margin-bottom:12px;"><input id="jobLocationInput" placeholder="Location" style="width:100%;padding:8px;" required></div>
+            <div style="margin-bottom:12px;"><input id="jobSalaryInput" placeholder="Salary Range" style="width:100%;padding:8px;" required></div>
+            <div style="margin-bottom:12px;"><select id="jobTypeInput" style="width:100%;padding:8px;" required>
+              <option value="">Select job type</option>
+              <option>Full-Time</option>
+              <option>Part-Time</option>
+              <option>Internship</option>
+              <option>Remote</option>
+              <option>Hybrid</option>
+            </select></div>
+            <button type="submit" class="action-btn">Save Job</button>
+            <button type="button" class="action-btn" id="cancelJobBtn" style="background:#6b7280;">Cancel</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="content-section">
+        <h2>Recruiting Tools</h2>
+        <p>Manage your job postings, review candidate applications, and schedule interviews.</p>
+        <p><strong>Employer Features:</strong></p>
+        <ul style="color: var(--muted);">
+          <li>Post and manage job listings</li>
+          <li>Review candidate applications in detail</li>
+          <li>Schedule interviews with candidates</li>
+          <li>View candidate profiles and qualifications</li>
+          <li>Manage company profile and branding</li>
+          <li>Access recruiting analytics</li>
+        </ul>
+        <button class="action-btn">Post New Job</button>
+      </div>
+
+      <div class="content-section" id="applicationsSection">
+        <h2>Recent Applications</h2>
+        <div id="applicationsList">Loading applications...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Protect page - only employers can access
+    protectPageByRole('employer');
+
+    function renderApplications(apps) {
+      const container = document.getElementById('applicationsList');
+      if (!container) return;
+      if (apps.length === 0) {
+        container.innerHTML = '<p class="text-muted">No applications received yet.</p>';
+        return;
+      }
+
+      let html = '<table style="width:100%;border-collapse:collapse;"><thead><tr><th style="text-align:left;padding:8px;">Job</th><th style="text-align:left;padding:8px;">Applicant</th><th style="text-align:left;padding:8px;">Email</th><th style="text-align:left;padding:8px;">Date</th><th style="text-align:left;padding:8px;">Status</th><th style="text-align:left;padding:8px;">Actions</th></tr></thead><tbody>';
+      apps.forEach(a => {
+        const job = getJobById(a.jobId) || {};
+        const statusColor = a.status === 'Accepted' ? 'green' : a.status === 'Rejected' ? 'red' : 'gray';
+        const statusLabel = `<span style="color:${statusColor};font-weight:600;">${a.status || 'Pending'}</span>`;
+        html += `<tr><td style="padding:8px;">${job.role || 'Unknown'}</td><td style="padding:8px;">${a.applicantName}</td><td style="padding:8px;">${a.applicantEmail}</td><td style="padding:8px;">${new Date(a.date).toLocaleString()}</td><td style="padding:8px;">${statusLabel}</td><td style="padding:8px;"><button data-job="${a.jobId}" data-user="${a.applicantEmail}" class="accept-btn" style="margin-right:4px;">Accept</button><button data-job="${a.jobId}" data-user="${a.applicantEmail}" class="reject-btn">Reject</button></td></tr>`;
+      });
+      html += '</tbody></table>';
+      container.innerHTML = html;
+    }
+
+    function renderJobs(jobs) {
+      const container = document.getElementById('jobsList');
+      if (!container) return;
+      if (jobs.length === 0) {
+        container.innerHTML = '<p class="text-muted">No jobs posted yet.</p>';
+        return;
+      }
+      let html = '<ul style="list-style:none;padding:0;">';
+      jobs.forEach(j => {
+        const quals = (j.qualifications || []).filter(Boolean).slice(0,2).join(', ');
+        const resp = (j.responsibilities || []).filter(Boolean).slice(0,2).join(', ');
+        html += `<li style="padding:12px;border:1px solid var(--border);border-radius:10px;margin-bottom:12px;background:var(--card);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div>
+              <strong>${j.role}</strong> <span style="color:#6b7280;">(${j.jobType || 'Job'})</span><br>
+              <small>${j.location || 'Location not set'} • ${j.salary || 'Salary TBD'}</small>
+            </div>
+            <div>
+              <button class="edit-job" data-id="${j.id}" style="margin-right:8px;">Edit</button>
+              <button class="delete-job" data-id="${j.id}">Delete</button>
+            </div>
+          </div>
+          <div style="margin-top:8px;color:#4b5563;">${j.description || ''}</div>
+          <div style="margin-top:6px;font-size:13px;color:#6b7280;">Quals: ${quals || '—'} | Resp: ${resp || '—'}</div>
+        </li>`;
+      });
+      html += '</ul>';
+      container.innerHTML = html;
+    }
+
+    function resetJobForm() {
+      document.getElementById('jobId').value = '';
+      document.getElementById('jobTitleInput').value = '';
+      document.getElementById('jobDescInput').value = '';
+      document.getElementById('jobQualInput').value = '';
+      document.getElementById('jobRespInput').value = '';
+      document.getElementById('jobLocationInput').value = '';
+      document.getElementById('jobSalaryInput').value = '';
+      document.getElementById('jobTypeInput').value = '';
+    }
+
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const user = auth.getCurrentUser();
+      if (user) {
+        document.getElementById('userName').textContent = user.name;
+        document.getElementById('userRole').textContent = user.role;
+        document.getElementById('welcomeMsg').textContent = `Welcome back, ${user.name}! Here's your employer dashboard.`;
+
+        // load employer profile
+        const prof = loadEmployerProfile(user.email) || {};
+        document.getElementById('companyNameInput').value = prof.companyName || '';
+        document.getElementById('companyEmailInput').value = user.email;
+        document.getElementById('companyPhoneInput').value = prof.phone || '';
+        document.getElementById('companyLocationInput').value = prof.location || '';
+        document.getElementById('companyIndustryInput').value = prof.industry || '';
+        document.getElementById('companyDescInput').value = prof.description || '';
+        if (prof.companyName) {
+          document.getElementById('summaryCompanyName').textContent = prof.companyName;
+          document.getElementById('summaryCompanyEmail').textContent = user.email;
+          document.getElementById('summaryCompanyPhone').textContent = prof.phone ? 'Phone: ' + prof.phone : '';
+          document.getElementById('summaryCompanyLocation').textContent = prof.location ? 'Location: ' + prof.location : '';
+          document.getElementById('summaryCompanyIndustry').textContent = prof.industry ? 'Industry: ' + prof.industry : '';
+          document.getElementById('summaryCompanyDesc').textContent = prof.description ? prof.description : '';
+          document.getElementById('companySummary').style.display = 'block';
+        }
+        document.getElementById('employerProfileForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const profileData = {
+            companyName: document.getElementById('companyNameInput').value,
+            phone: document.getElementById('companyPhoneInput').value,
+            location: document.getElementById('companyLocationInput').value,
+            industry: document.getElementById('companyIndustryInput').value,
+            description: document.getElementById('companyDescInput').value
+          };
+          saveEmployerProfile(user.email, profileData);
+          // update summary
+          document.getElementById('summaryCompanyName').textContent = profileData.companyName;
+          document.getElementById('summaryCompanyPhone').textContent = profileData.phone ? 'Phone: ' + profileData.phone : '';
+          document.getElementById('summaryCompanyLocation').textContent = profileData.location ? 'Location: ' + profileData.location : '';
+          document.getElementById('summaryCompanyIndustry').textContent = profileData.industry ? 'Industry: ' + profileData.industry : '';
+          document.getElementById('summaryCompanyDesc').textContent = profileData.description ? profileData.description : '';
+          document.getElementById('companySummary').style.display = 'block';
+        });
+
+        // load jobs
+        let myJobs = getJobsByEmployer(user.email);
+        renderJobs(myJobs);
+        document.getElementById('activeJobsCount').textContent = myJobs.length;
+
+        // new job button
+        document.getElementById('newJobBtn').addEventListener('click', () => {
+          resetJobForm();
+          document.getElementById('jobFormTitle').textContent = 'Post New Job';
+          document.getElementById('jobFormContainer').style.display = 'block';
+        });
+
+        document.getElementById('cancelJobBtn').addEventListener('click', () => {
+          document.getElementById('jobFormContainer').style.display = 'none';
+        });
+
+        document.getElementById('jobForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const id = parseInt(document.getElementById('jobId').value) || null;
+          const newJob = {
+            role: document.getElementById('jobTitleInput').value,
+            description: document.getElementById('jobDescInput').value,
+            qualifications: document.getElementById('jobQualInput').value.split(',').map(s=>s.trim()).filter(Boolean),
+            responsibilities: document.getElementById('jobRespInput').value.split(',').map(s=>s.trim()).filter(Boolean),
+            location: document.getElementById('jobLocationInput').value,
+            salary: document.getElementById('jobSalaryInput').value,
+            jobType: document.getElementById('jobTypeInput').value,
+            category: document.getElementById('jobTypeInput').value || 'General',
+            employerEmail: user.email,
+            createdDate: new Date().toISOString(),
+            logo: '💼',
+            recruiterName: user.name
+          };
+          if (id) {
+            newJob.id = id;
+            updateJob(newJob);
+          } else {
+            addJob(newJob);
+          }
+          myJobs = getJobsByEmployer(user.email);
+          renderJobs(myJobs);
+          document.getElementById('activeJobsCount').textContent = myJobs.length;
+          document.getElementById('jobFormContainer').style.display = 'none';
+        });
+
+        // delegate edit/delete clicks
+        document.getElementById('jobsList').addEventListener('click', e => {
+          if (e.target.classList.contains('edit-job')) {
+            const jobId = parseInt(e.target.getAttribute('data-id'));
+            const job = getJobById(jobId);
+            if (job) {
+              document.getElementById('jobFormTitle').textContent = 'Edit Job';
+              document.getElementById('jobId').value = job.id;
+              document.getElementById('jobTitleInput').value = job.role;
+              document.getElementById('jobDescInput').value = job.description;
+              document.getElementById('jobQualInput').value = (job.qualifications||[]).join(', ');
+              document.getElementById('jobRespInput').value = (job.responsibilities||[]).join(', ');
+              document.getElementById('jobLocationInput').value = job.location || '';
+              document.getElementById('jobSalaryInput').value = job.salary || '';
+              document.getElementById('jobTypeInput').value = job.jobType || '';
+              document.getElementById('jobFormContainer').style.display = 'block';
+            }
+          } else if (e.target.classList.contains('delete-job')) {
+            const jobId = parseInt(e.target.getAttribute('data-id'));
+            if (confirm('Delete this job?')) {
+              deleteJob(jobId);
+              myJobs = getJobsByEmployer(user.email);
+              renderJobs(myJobs);
+              document.getElementById('activeJobsCount').textContent = myJobs.length;
+            }
+          }
+        });
+
+        // load applications
+        const apps = getApplicationsByEmployer(user.email);
+        renderApplications(apps);
+
+        document.body.addEventListener('click', function(evt) {
+          if (evt.target.classList.contains('accept-btn')) {
+            const jobId = parseInt(evt.target.getAttribute('data-job'));
+            const userEmail = evt.target.getAttribute('data-user');
+            updateApplication(jobId, userEmail, { status: 'Accepted' });
+            renderApplications(getApplicationsByEmployer(user.email));
+          } else if (evt.target.classList.contains('reject-btn')) {
+            const jobId = parseInt(evt.target.getAttribute('data-job'));
+            const userEmail = evt.target.getAttribute('data-user');
+            updateApplication(jobId, userEmail, { status: 'Rejected' });
+            renderApplications(getApplicationsByEmployer(user.email));
+          }
+        });
+      }
+    });
+
+    function logout() {
+      if (confirm('Are you sure you want to logout?')) {
+        auth.logout();
+        window.location.href = 'login.html';
+      }
+    }
+  </script>
+</body>
+</html>

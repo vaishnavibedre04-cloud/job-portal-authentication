@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account - Jobpilot</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8f9fa;
+        }
+
+        .create-account-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Left Section - Form */
+        .form-section {
+            flex: 0 0 45%;
+            background: white;
+            padding: 60px 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            overflow-y: auto;
+        }
+
+        /* Header - Logo */
+        .logo-header {
+            position: absolute;
+            top: 30px;
+            left: 50px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 24px;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        .logo-header i {
+            font-size: 32px;
+            color: #007bff;
+        }
+
+        /* Form Title */
+        .form-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            margin-top: 60px;
+        }
+
+        /* Role Toggle Buttons */
+        .role-toggle {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .role-btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            color: #666;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 15px;
+        }
+
+        .role-btn:hover {
+            border-color: #007bff;
+            color: #007bff;
+        }
+
+        .role-btn.active {
+            background: #2c3e50;
+            color: white;
+            border-color: #2c3e50;
+        }
+
+        /* Social Buttons */
+        .social-signup {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .social-btn {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #e0e0e0;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            transition: all 0.3s ease;
+        }
+
+        .social-btn:hover {
+            border-color: #007bff;
+            background: #f8f9ff;
+            color: #007bff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 123, 255, 0.15);
+        }
+
+        .social-btn:active {
+            transform: translateY(0);
+        }
+
+        .social-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .social-btn i {
+            font-size: 18px;
+        }
+
+        /* Divider */
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 25px 0;
+            color: #999;
+            font-size: 13px;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #e0e0e0;
+        }
+
+        .divider::before {
+            margin-right: 15px;
+        }
+
+        .divider::after {
+            margin-left: 15px;
+        }
+
+        /* Form Group */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+        }
+
+        .form-group input::placeholder {
+            color: #999;
+        }
+
+        /* Password Toggle */
+        .password-group {
+            position: relative;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #666;
+            font-size: 16px;
+            background: none;
+            border: none;
+            padding: 0;
+            margin-top: 20px;
+        }
+
+        .password-toggle:hover {
+            color: #007bff;
+        }
+
+        /* Submit Button */
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            background: #0056b3;
+            box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+        }
+
+        .submit-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Login Link */
+        .login-link {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .login-link a {
+            color: #007bff;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+
+        /* Footer Links */
+        .footer-links {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+            font-size: 12px;
+        }
+
+        .footer-links a {
+            color: #007bff;
+            text-decoration: none;
+            margin: 0 15px;
+        }
+
+        .footer-links a:hover {
+            text-decoration: underline;
+        }
+
+        /* Right Section - Testimonial */
+        .testimonial-section {
+            flex: 0 0 55%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-image: 
+                linear-gradient(135deg, rgba(102, 126, 234, 0.85) 0%, rgba(118, 75, 162, 0.85) 100%),
+                url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800"><defs><pattern id="dots" x="0" y="0" width="50" height="50" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="2" fill="rgba(255,255,255,0.15)"/></pattern></defs><rect width="1200" height="800" fill="url(%23dots)"/></svg>');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 60px 40px;
+        }
+
+        .testimonial-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: url('https://images.unsplash.com/photo-1552664730-d307ca884978?w=1200&q=80');
+            background-size: cover;
+            background-position: center;
+            opacity: 0.25;
+            z-index: 0;
+        }
+
+        .testimonial-bg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: none;
+            opacity: 1;
+            z-index: 0;
+        }
+
+        .testimonial-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.4) 0%, rgba(0, 0, 0, 0.2) 100%);
+            z-index: 1;
+        }
+
+        .testimonial-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            color: white;
+            max-width: 500px;
+        }
+
+        .testimonial-quote {
+            font-size: 24px;
+            font-weight: 500;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+
+        .testimonial-quote::before {
+            content: '"';
+            font-size: 48px;
+            display: block;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        .testimonial-author {
+            margin-top: 40px;
+        }
+
+        .author-name {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .author-role {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        /* Carousel Dots */
+        .carousel-dots {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 40px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.4);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .dot.active {
+            background: white;
+            width: 30px;
+            border-radius: 5px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .create-account-container {
+                flex-direction: column;
+            }
+
+            .form-section {
+                flex: 0 0 100%;
+                padding: 40px 30px;
+            }
+
+            .testimonial-section {
+                flex: 0 0 100%;
+                min-height: 300px;
+                padding: 40px 30px;
+            }
+
+            .logo-header {
+                position: relative;
+                margin-bottom: 20px;
+                top: auto;
+                left: auto;
+            }
+
+            .form-title {
+                margin-top: 0;
+            }
+
+            .testimonial-quote {
+                font-size: 20px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .form-section {
+                padding: 30px 20px;
+            }
+
+            .form-title {
+                font-size: 24px;
+            }
+
+            .logo-header {
+                font-size: 18px;
+            }
+
+            .logo-header i {
+                font-size: 24px;
+            }
+
+            .role-toggle {
+                flex-direction: column;
+            }
+
+            .social-signup {
+                flex-direction: column;
+            }
+
+            .testimonial-quote {
+                font-size: 18px;
+            }
+
+            .footer-links {
+                font-size: 11px;
+            }
+
+            .footer-links a {
+                margin: 0 8px;
+            }
+        }
+
+        /* Accessibility */
+        input:focus {
+            outline: 2px solid #007bff;
+            outline-offset: 0;
+        }
+
+        button:focus {
+            outline: 2px solid #007bff;
+            outline-offset: 2px;
+        }
+
+        /* Success message */
+        .alert-success {
+            margin-bottom: 20px;
+        }
+
+        /* Error message */
+        .error-message {
+            color: #dc3545;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .form-group input.is-invalid {
+            border-color: #dc3545;
+        }
+
+        /* Animations */
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .form-section {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .testimonial-section {
+            animation: fadeIn 0.5s ease-in 0.2s backwards;
+        }
+
+        .form-title {
+            animation: slideDown 0.5s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="create-account-container">
+        <!-- Left Section - Form -->
+        <div class="form-section">
+            <div class="logo-header">
+                <i class="fas fa-briefcase"></i>
+                <span>Jobpilot</span>
+            </div>
+
+            <div id="messageAlert"></div>
+
+            <h1 class="form-title">Create Account</h1>
+
+            <!-- Role Toggle -->
+            <div class="role-toggle">
+                <button class="role-btn active" data-role="candidate">
+                    <i class="fas fa-user me-2"></i>Candidate
+                </button>
+                <button class="role-btn" data-role="employer">
+                    <i class="fas fa-building me-2"></i>Employer
+                </button>
+            </div>
+
+            <!-- Social Signup -->
+            <div class="social-signup">
+                <button type="button" class="social-btn" id="linkedinBtn" data-provider="linkedin">
+                    <i class="fab fa-linkedin"></i>LinkedIn
+                </button>
+                <button type="button" class="social-btn" id="googleBtn" data-provider="google">
+                    <i class="fab fa-google"></i>Google
+                </button>
+            </div>
+
+            <div class="divider">Or</div>
+
+            <!-- Registration Form -->
+            <form id="registrationForm">
+                <!-- Full Name -->
+                <div class="form-group">
+                    <label for="fullName">Full Name</label>
+                    <input 
+                        type="text" 
+                        id="fullName" 
+                        name="fullName"
+                        class="form-control" 
+                        placeholder="Enter your full name"
+                        required>
+                    <div class="error-message" id="fullNameError"></div>
+                </div>
+
+                <!-- Username -->
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input 
+                        type="text" 
+                        id="username" 
+                        name="username"
+                        class="form-control" 
+                        placeholder="Choose your username"
+                        required>
+                    <div class="error-message" id="usernameError"></div>
+                </div>
+
+                <!-- Email Address -->
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input 
+                        type="email" 
+                        id="email" 
+                        name="email"
+                        class="form-control" 
+                        placeholder="Enter your email"
+                        required>
+                    <div class="error-message" id="emailError"></div>
+                </div>
+
+                <!-- Password -->
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="password-group">
+                        <input 
+                            type="password" 
+                            id="password" 
+                            name="password"
+                            class="form-control" 
+                            placeholder="Create a strong password"
+                            required>
+                        <button type="button" class="password-toggle" id="togglePassword1">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <div class="error-message" id="passwordError"></div>
+                    <small class="text-muted d-block mt-2">At least 8 characters with uppercase, number and special character</small>
+                </div>
+
+                <!-- Confirm Password -->
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm Password</label>
+                    <div class="password-group">
+                        <input 
+                            type="password" 
+                            id="confirmPassword" 
+                            name="confirmPassword"
+                            class="form-control" 
+                            placeholder="Confirm your password"
+                            required>
+                        <button type="button" class="password-toggle" id="togglePassword2">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <div class="error-message" id="confirmPasswordError"></div>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="submit-btn">
+                    <i class="fas fa-plus me-2"></i>Create Account
+                </button>
+            </form>
+
+            <!-- Login Link -->
+            <p class="login-link">
+                Already have account? <a href="index.html">Login</a>
+            </p>
+
+            <!-- Footer Links -->
+            <div class="footer-links">
+                <a href="#">Terms & Conditions</a>
+                <a href="#">Privacy Policy</a>
+            </div>
+        </div>
+
+        <!-- Right Section - Testimonial -->
+        <div class="testimonial-section">
+            <div class="testimonial-bg"></div>
+            <div class="testimonial-overlay"></div>
+
+            <div class="testimonial-content">
+                <div class="testimonial-quote">
+                    I found my dream job through Jobpilot in just two weeks. The platform is so user-friendly and the job listings are always updated. Highly recommended!
+                </div>
+
+                <div class="testimonial-author">
+                    <div class="author-name">Emily Kuper</div>
+                    <div class="author-role">Satisfied Job Seeker</div>
+                </div>
+
+                <div class="carousel-dots">
+                    <div class="dot active"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // ==========================================
+        // ROLE TOGGLE FUNCTIONALITY
+        // ==========================================
+        let selectedRole = 'candidate';
+
+        document.querySelectorAll('.role-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                // Remove active class from all buttons
+                document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+                
+                // Add active class to clicked button
+                this.classList.add('active');
+                
+                // Update selected role
+                selectedRole = this.dataset.role;
+                document.getElementById('registrationForm').dataset.role = selectedRole;
+                
+                // Log action
+                console.log(`Role selected: ${selectedRole}`);
+            });
+        });
+
+        // ==========================================
+        // SOCIAL LOGIN HANDLERS (OAuth Ready)
+        // ==========================================
+        document.getElementById('linkedinBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            handleSocialLogin('linkedin');
+        });
+
+        document.getElementById('googleBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            handleSocialLogin('google');
+        });
+
+        function handleSocialLogin(provider) {
+            console.log(`${provider.charAt(0).toUpperCase() + provider.slice(1)} login initiated...`);
+            
+            // Show loading state
+            const btn = document.querySelector(`[data-provider="${provider}"]`);
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Connecting...';
+            btn.disabled = true;
+
+            // Simulate OAuth flow (replace with actual OAuth implementation)
+            setTimeout(() => {
+                if (provider === 'linkedin') {
+                    // LinkedIn OAuth configuration
+                    console.log('LinkedIn OAuth: Ready for integration');
+                    alert('LinkedIn login feature coming soon!');
+                } else if (provider === 'google') {
+                    // Google OAuth configuration
+                    console.log('Google OAuth: Ready for integration');
+                    alert('Google login feature coming soon!');
+                }
+
+                // Restore button state
+                btn.innerHTML = originalHTML;
+                btn.disabled = false;
+            }, 1500);
+        }
+
+        // ==========================================
+        // PASSWORD VISIBILITY TOGGLE
+        // ==========================================
+        function setupPasswordToggle(toggleId, inputId) {
+            const toggleBtn = document.getElementById(toggleId);
+            const input = document.getElementById(inputId);
+
+            toggleBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                const isPassword = input.type === 'password';
+                input.type = isPassword ? 'text' : 'password';
+                
+                // Update icon
+                this.innerHTML = isPassword 
+                    ? '<i class="fas fa-eye-slash"></i>' 
+                    : '<i class="fas fa-eye"></i>';
+                
+                console.log(`Password visibility toggled for ${inputId}`);
+            });
+
+            // Show eye icon on focus
+            input.addEventListener('focus', function() {
+                toggleBtn.style.opacity = '1';
+            });
+
+            input.addEventListener('blur', function() {
+                if (!this.value) {
+                    toggleBtn.style.opacity = '0.5';
+                }
+            });
+        }
+
+        setupPasswordToggle('togglePassword1', 'password');
+        setupPasswordToggle('togglePassword2', 'confirmPassword');
+
+        // ==========================================
+        // FORM VALIDATION & SUBMISSION
+        // ==========================================
+        const form = document.getElementById('registrationForm');
+        form.dataset.role = 'candidate';
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // Clear previous errors
+            document.querySelectorAll('.error-message').forEach(el => el.textContent = '');
+            document.getElementById('messageAlert').innerHTML = '';
+
+            const fullName = document.getElementById('fullName').value.trim();
+            const username = document.getElementById('username').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const role = form.dataset.role;
+
+            let hasError = false;
+
+            // ========== VALIDATION LOGIC ==========
+            
+            // Full Name Validation
+            if (fullName.length < 3) {
+                document.getElementById('fullNameError').textContent = 'Full name must be at least 3 characters';
+                document.getElementById('fullName').classList.add('is-invalid');
+                hasError = true;
+            } else {
+                document.getElementById('fullName').classList.remove('is-invalid');
+            }
+
+            // Username Validation
+            if (username.length < 3) {
+                document.getElementById('usernameError').textContent = 'Username must be at least 3 characters';
+                document.getElementById('username').classList.add('is-invalid');
+                hasError = true;
+            } else if (!/^[a-zA-Z0-9_.-]+$/.test(username)) {
+                document.getElementById('usernameError').textContent = 'Username can only contain letters, numbers, dots, underscores and hyphens';
+                document.getElementById('username').classList.add('is-invalid');
+                hasError = true;
+            } else {
+                document.getElementById('username').classList.remove('is-invalid');
+            }
+
+            // Email Validation
+            if (!email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) {
+                document.getElementById('emailError').textContent = 'Please enter a valid email address';
+                document.getElementById('email').classList.add('is-invalid');
+                hasError = true;
+            } else {
+                document.getElementById('email').classList.remove('is-invalid');
+            }
+
+            // Password Validation
+            const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+            if (!passwordRegex.test(password)) {
+                document.getElementById('passwordError').textContent = 'Password must contain uppercase, lowercase, number and special character';
+                document.getElementById('password').classList.add('is-invalid');
+                hasError = true;
+            } else {
+                document.getElementById('password').classList.remove('is-invalid');
+            }
+
+            // Confirm Password Validation
+            if (password !== confirmPassword) {
+                document.getElementById('confirmPasswordError').textContent = 'Passwords do not match';
+                document.getElementById('confirmPassword').classList.add('is-invalid');
+                hasError = true;
+            } else {
+                document.getElementById('confirmPassword').classList.remove('is-invalid');
+            }
+
+            if (hasError) {
+                console.log('Form validation failed');
+                return;
+            }
+
+            // Get existing users from localStorage
+            let users = JSON.parse(localStorage.getItem("users")) || [];
+
+            // Check if email already exists
+            if (users.find(u => u.email === email)) {
+                document.getElementById('emailError').textContent = 'This email is already registered. Try logging in!';
+                document.getElementById('email').classList.add('is-invalid');
+                return;
+            }
+
+            // Check if username already exists
+            if (users.find(u => u.username === username)) {
+                document.getElementById('usernameError').textContent = 'This username is already taken. Choose another!';
+                document.getElementById('username').classList.add('is-invalid');
+                return;
+            }
+
+            // ========== CREATE NEW USER ==========
+            const newUser = {
+                name: fullName,
+                email: email,
+                username: username,
+                password: password,
+                role: role,
+                contact: '',
+                gender: '',
+                createdAt: new Date().toISOString(),
+                profileComplete: false
+            };
+
+            users.push(newUser);
+            localStorage.setItem("users", JSON.stringify(users));
+
+            // Log successful registration
+            console.log(`User registered successfully: ${email} (${role})`);
+
+            // Show success message with animation
+            const alertDiv = document.getElementById('messageAlert');
+            alertDiv.innerHTML = `
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fas fa-check-circle me-2"></i>
+                    <strong>Success!</strong> Account created successfully for ${fullName}. Redirecting to login...
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+
+            // Add animation class
+            alertDiv.querySelector('.alert').style.animation = 'slideDown 0.3s ease-out';
+
+            // Reset form
+            form.reset();
+            document.querySelectorAll('.role-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector('[data-role="candidate"]').classList.add('active');
+            selectedRole = 'candidate';
+
+            // Redirect to login after delay
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 2000);
+        });
+
+        // ==========================================
+        // CAROUSEL DOTS FUNCTIONALITY
+        // ==========================================
+        document.querySelectorAll('.carousel-dots .dot').forEach((dot, index) => {
+            dot.addEventListener('click', function() {
+                document.querySelectorAll('.carousel-dots .dot').forEach(d => d.classList.remove('active'));
+                this.classList.add('active');
+                console.log(`Testimonial ${index + 1} selected`);
+            });
+        });
+
+        // ==========================================
+        // FORM INPUT VALIDATION ON BLUR
+        // ==========================================
+        document.getElementById('fullName').addEventListener('blur', function() {
+            if (this.value.trim().length < 3) {
+                document.getElementById('fullNameError').textContent = 'Full name must be at least 3 characters';
+                this.classList.add('is-invalid');
+            } else {
+                document.getElementById('fullNameError').textContent = '';
+                this.classList.remove('is-invalid');
+            }
+        });
+
+        document.getElementById('email').addEventListener('blur', function() {
+            if (!this.value.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) {
+                document.getElementById('emailError').textContent = 'Please enter a valid email address';
+                this.classList.add('is-invalid');
+            } else {
+                document.getElementById('emailError').textContent = '';
+                this.classList.remove('is-invalid');
+            }
+        });
+
+        document.getElementById('password').addEventListener('blur', function() {
+            const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+            if (this.value && !passwordRegex.test(this.value)) {
+                document.getElementById('passwordError').textContent = 'Password must contain uppercase, lowercase, number and special character';
+                this.classList.add('is-invalid');
+            } else {
+                document.getElementById('passwordError').textContent = '';
+                this.classList.remove('is-invalid');
+            }
+        });
+
+        // ==========================================
+        // REAL-TIME PASSWORD MATCH CHECK
+        // ==========================================
+        document.getElementById('confirmPassword').addEventListener('keyup', function() {
+            const password = document.getElementById('password').value;
+            if (this.value && password && this.value !== password) {
+                document.getElementById('confirmPasswordError').textContent = 'Passwords do not match';
+                this.classList.add('is-invalid');
+            } else {
+                document.getElementById('confirmPasswordError').textContent = '';
+                this.classList.remove('is-invalid');
+            }
+        });
+
+        // ==========================================
+        // PAGE LOAD INITIALIZATION
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Create Account page loaded successfully');
+            
+            // Set initial role
+            document.querySelector('[data-role="candidate"]').classList.add('active');
+            selectedRole = 'candidate';
+            
+            // Log initial state
+            console.log('Initial role:', selectedRole);
+        });
+    </script>
+</body>
+</html>

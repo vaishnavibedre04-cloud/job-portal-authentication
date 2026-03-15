@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Jobs | JobPortal</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:400,600,700&display=swap">
+    <style>
+        body { font-family: 'Inter', system-ui, sans-serif; background: #f4f6f9; margin: 0; color: #1e293b; }
+        .container { max-width: 900px; margin: 40px auto; background: #fff; border-radius: 12px; box-shadow: 0 4px 24px rgba(80,80,120,0.08); padding: 32px 24px; }
+        h1 { margin-top: 0; font-size: 2rem; }
+        .search-bar { display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
+        .search-bar input, .search-bar select { padding: 10px 12px; border-radius: 7px; border: 1px solid #e5e7eb; font-size: 1rem; background: #f8fafc; }
+        .search-bar button { background: linear-gradient(90deg, #4f46e5 0%, #7c3aed 100%); color: #fff; border: none; border-radius: 8px; padding: 10px 24px; font-size: 1rem; font-weight: 700; cursor: pointer; transition: background 0.2s; }
+        .search-bar button:hover { background: linear-gradient(135deg, #7c3aed 0%, #6366f1 100%); }
+        .job-list { list-style: none; padding: 0; margin: 0; }
+        .job-card { background: #f8fafc; border-radius: 10px; box-shadow: 0 2px 8px rgba(80,80,120,0.06); padding: 20px 18px; margin-bottom: 18px; }
+        .job-title { font-size: 1.15rem; font-weight: 700; margin: 0 0 4px 0; }
+        .job-meta { color: #64748b; font-size: 0.98rem; margin-bottom: 6px; }
+        .job-desc { color: #475569; font-size: 1rem; margin-bottom: 8px; }
+        .apply-btn { background: linear-gradient(90deg, #4f46e5 0%, #7c3aed 100%); color: #fff; border: none; border-radius: 8px; padding: 8px 20px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+        .apply-btn:hover { background: linear-gradient(135deg, #7c3aed 0%, #6366f1 100%); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Browse Jobs</h1>
+        <form class="search-bar" id="jobSearchForm" autocomplete="off">
+            <input type="text" id="keyword" placeholder="Keyword (e.g. developer, designer)">
+            <input type="text" id="location" placeholder="Location">
+            <select id="type">
+                <option value="">Any Type</option>
+                <option>Full-Time</option>
+                <option>Part-Time</option>
+                <option>Internship</option>
+                <option>Remote</option>
+                <option>Contract</option>
+            </select>
+            <button type="submit">Search</button>
+        </form>
+        <ul class="job-list" id="jobResults">
+            <!-- Job results will appear here -->
+        </ul>
+    </div>
+    <script>
+        // Example job data (replace with real data or AJAX)
+        const jobs = [
+            { id: 1, title: 'Frontend Developer', company: 'Acme Corp', location: 'Remote', type: 'Full-Time', desc: 'Work on modern web apps with React.' },
+            { id: 2, title: 'UI/UX Designer', company: 'Designify', location: 'New York', type: 'Part-Time', desc: 'Design user interfaces and experiences.' },
+            { id: 3, title: 'QA Engineer', company: 'TestLab', location: 'London', type: 'Contract', desc: 'Ensure software quality and testing.' },
+            { id: 4, title: 'Backend Developer', company: 'Cloudify', location: 'Remote', type: 'Full-Time', desc: 'Build scalable backend APIs.' },
+        ];
+
+        // Save application to localStorage
+        function saveApplication(job) {
+            let apps = JSON.parse(localStorage.getItem('applications') || '[]');
+            // Simulate user (in real app, use logged-in user info)
+            const user = { name: 'Job Seeker', email: 'user@email.com' };
+            // Prevent duplicate applications
+            if (apps.some(a => a.jobId === job.id && a.userEmail === user.email)) {
+                alert('You have already applied for this job.');
+                return;
+            }
+            apps.push({
+                jobId: job.id,
+                jobTitle: job.title,
+                company: job.company,
+                userName: user.name,
+                userEmail: user.email,
+                date: new Date().toISOString(),
+                status: 'Pending'
+            });
+            localStorage.setItem('applications', JSON.stringify(apps));
+            alert('Application submitted!');
+        }
+
+        function renderJobs(list) {
+            const cont = document.getElementById('jobResults');
+            if (!list.length) {
+                cont.innerHTML = '<li>No jobs found.</li>';
+                return;
+            }
+            cont.innerHTML = list.map(j => `
+                <li class="job-card">
+                    <div class="job-title">${j.title} <span class="job-meta">at ${j.company}</span></div>
+                    <div class="job-meta">${j.location} • ${j.type}</div>
+                    <div class="job-desc">${j.desc}</div>
+                    <button class="apply-btn" data-id="${j.id}">Apply</button>
+                </li>
+            `).join('');
+            // Add event listeners for apply buttons
+            document.querySelectorAll('.apply-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const jobId = parseInt(this.getAttribute('data-id'));
+                    const job = jobs.find(j => j.id === jobId);
+                    if (job) saveApplication(job);
+                });
+            });
+        }
+
+        function filterJobs(e) {
+            if (e) e.preventDefault();
+            const kw = document.getElementById('keyword').value.trim().toLowerCase();
+            const loc = document.getElementById('location').value.trim().toLowerCase();
+            const type = document.getElementById('type').value;
+            let filtered = jobs.filter(j =>
+                (!kw || j.title.toLowerCase().includes(kw) || j.company.toLowerCase().includes(kw) || j.desc.toLowerCase().includes(kw)) &&
+                (!loc || j.location.toLowerCase().includes(loc)) &&
+                (!type || j.type === type)
+            );
+            renderJobs(filtered);
+        }
+        document.getElementById('jobSearchForm').addEventListener('submit', filterJobs);
+        window.onload = filterJobs;
+    </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Listings - Job Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Enhanced Job Listings Styling */
+        .job-card {
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            overflow: hidden;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            background: white;
+        }
+
+        .job-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+            border-color: #007bff;
+        }
+
+        .job-card-header {
+            padding: 20px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: #f8f9fa;
+        }
+
+        .company-logo {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .company-info h6 {
+            margin: 0;
+            font-weight: 700;
+            font-size: 13px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .job-card-body {
+            padding: 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .job-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+
+        .job-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 15px;
+            font-size: 13px;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: #666;
+        }
+
+        .meta-item i {
+            color: #007bff;
+            font-size: 12px;
+        }
+
+        .job-description {
+            color: #555;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 15px;
+            flex-grow: 1;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .job-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .badge-custom {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-type {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .badge-level {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+
+        .salary-range {
+            font-size: 16px;
+            font-weight: 700;
+            color: #007bff;
+            margin-bottom: 15px;
+        }
+
+        .job-card-footer {
+            padding: 20px;
+            border-top: 1px solid #f0f0f0;
+            background: #f8f9fa;
+        }
+
+        .action-buttons {
+            margin-bottom: 12px;
+        }
+
+        .apply-btn {
+            width: 100%;
+            padding: 12px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .apply-btn:hover {
+            background: #0056b3;
+            transform: scale(1.02);
+        }
+
+        .apply-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Secondary Actions */
+        .secondary-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .action-icon {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #666;
+            font-size: 18px;
+            padding: 0;
+        }
+
+        .action-icon:hover {
+            border-color: #007bff;
+            color: #007bff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 123, 255, 0.2);
+        }
+
+        .action-icon.saved {
+            border-color: #dc3545;
+            color: #dc3545;
+            background: #fff5f7;
+        }
+
+        .action-icon.saved i {
+            font-weight: 900;
+        }
+
+        .action-icon.notified {
+            border-color: #ffc107;
+            color: #ffc107;
+            background: #fffbf0;
+        }
+
+        .action-icon.notified i {
+            font-weight: 900;
+        }
+
+        /* Toast Notification */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1050;
+        }
+
+        .toast-notification {
+            background: white;
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin-bottom: 10px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 300px;
+            animation: slideInRight 0.3s ease-out;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .toast-notification.success {
+            border-left: 4px solid #28a745;
+        }
+
+        .toast-notification.success i {
+            color: #28a745;
+        }
+
+        .toast-notification.info {
+            border-left: 4px solid #17a2b8;
+        }
+
+        .toast-notification.info i {
+            color: #17a2b8;
+        }
+
+        .toast-icon {
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .toast-content {
+            flex: 1;
+        }
+
+        .toast-close {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #999;
+            padding: 0;
+            margin-left: auto;
+        }
+
+        .toast-close:hover {
+            color: #333;
+        }
+
+        /* Saved Jobs Button in Header */
+        .saved-jobs-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 100;
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(220, 53, 69, 0.3);
+            transition: all 0.3s ease;
+            font-size: 24px;
+        }
+
+        .saved-jobs-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 12px 32px rgba(220, 53, 69, 0.4);
+        }
+
+        .saved-jobs-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #ffc107;
+            color: #333;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        /* Saved Jobs Modal */
+        .saved-jobs-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .saved-jobs-modal.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .saved-jobs-content {
+            background: white;
+            border-radius: 16px;
+            max-width: 800px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .saved-jobs-header {
+            padding: 30px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .saved-jobs-header h2 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 28px;
+            color: #999;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .close-btn:hover {
+            color: #333;
+        }
+
+        .saved-jobs-list {
+            padding: 20px;
+        }
+
+        .saved-job-item {
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            transition: all 0.3s ease;
+        }
+
+        .saved-job-item:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .saved-job-info h5 {
+            margin: 0 0 8px 0;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        .saved-job-company {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .saved-job-location {
+            color: #999;
+            font-size: 13px;
+        }
+
+        .remove-saved-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .remove-saved-btn:hover {
+            background: #c82333;
+        }
+
+        .no-saved-jobs {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .no-saved-jobs i {
+            font-size: 48px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        /* Responsive Grid */
+        @media (max-width: 768px) {
+            .job-card-header {
+                padding: 15px;
+            }
+
+            .job-card-body {
+                padding: 15px;
+            }
+
+            .job-title {
+                font-size: 16px;
+            }
+
+            .meta-item {
+                font-size: 12px;
+            }
+        }
+
+        /* Filter Section Styling */
+        .form-select, .form-control {
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            padding: 12px;
+            font-size: 14px;
+        }
+
+        .form-select:focus, .form-control:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+        }
+
+        .input-group-text {
+            border: 1px solid #ddd;
+            border-radius: 8px 0 0 8px;
+            color: #999;
+        }
+
+        .input-group .form-control {
+            border-radius: 0 8px 8px 0;
+        }
+
+        /* No Results */
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .no-results i {
+            font-size: 48px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        /* Results Count */
+        .results-count {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container">
+            <a class="navbar-brand" href="#">💼 JobPortal</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="dashboard-jobseeker.html">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="job-listings.html">Browse Jobs</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="my-applications.html">My Applications</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="profile-jobseeker.html">My Profile</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="index.html" id="logoutBtn">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid pb-5" style="margin-top: 40px;">
+        <!-- Section Header -->
+        <div class="text-center mb-5">
+            <h1 class="display-4 fw-bold mb-2">Available Job Listings 💼</h1>
+            <p class="lead text-muted">Explore top job opportunities across India</p>
+            <hr class="w-25 mx-auto" style="height: 3px; background: #007bff; border: none;">
+        </div>
+
+        <!-- Search and Filters -->
+        <div class="container">
+            <div class="row g-3 mb-5">
+                <div class="col-lg-4 col-md-6">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0">
+                            <i class="fas fa-search"></i>
+                        </span>
+                        <input type="text" id="searchInput" class="form-control border-start-0" 
+                               placeholder="Search job title or company...">
+                    </div>
+                </div>
+
+                <div class="col-lg-2 col-md-6">
+                    <select id="filterLocation" class="form-select">
+                        <option value="">All Locations</option>
+                        <optgroup label="Maharashtra">
+                            <option value="Mumbai, Maharashtra, India">Mumbai</option>
+                            <option value="Pune, Maharashtra, India">Pune</option>
+                            <option value="Nagpur, Maharashtra, India">Nagpur</option>
+                            <option value="Navi Mumbai, Maharashtra, India">Navi Mumbai</option>
+                            <option value="Nashik, Maharashtra, India">Nashik</option>
+                        </optgroup>
+                        <optgroup label="Karnataka">
+                            <option value="Bengaluru, Karnataka, India">Bengaluru</option>
+                        </optgroup>
+                        <optgroup label="Telangana">
+                            <option value="Hyderabad, Telangana, India">Hyderabad</option>
+                        </optgroup>
+                        <optgroup label="Uttar Pradesh">
+                            <option value="Noida, Uttar Pradesh, India">Noida</option>
+                            <option value="Gurugram, Uttar Pradesh, India">Gurugram</option>
+                        </optgroup>
+                        <optgroup label="Delhi NCR">
+                            <option value="Delhi, Delhi, India">Delhi</option>
+                        </optgroup>
+                        <optgroup label="Tamil Nadu">
+                            <option value="Chennai, Tamil Nadu, India">Chennai</option>
+                        </optgroup>
+                        <optgroup label="Other">
+                            <option value="Remote">Remote</option>
+                        </optgroup>
+                    </select>
+                </div>
+
+                <div class="col-lg-2 col-md-6">
+                    <select id="filterJobType" class="form-select">
+                        <option value="">All Job Types</option>
+                        <option value="Full-time">Full-time</option>
+                        <option value="Part-time">Part-time</option>
+                        <option value="Internship">Internship</option>
+                        <option value="Remote">Remote</option>
+                    </select>
+                </div>
+
+                <div class="col-lg-2 col-md-6">
+                    <select id="filterExperience" class="form-select">
+                        <option value="">All Levels</option>
+                        <option value="0">Fresher</option>
+                        <option value="1">1+ Years</option>
+                        <option value="2">2+ Years</option>
+                        <option value="3">3+ Years</option>
+                        <option value="5">5+ Years</option>
+                    </select>
+                </div>
+
+                <div class="col-lg-2 col-md-6">
+                    <button class="btn btn-outline-secondary w-100" id="resetFilters">
+                        <i class="fas fa-redo me-2"></i>Reset
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Job Listings Grid -->
+        <div class="container">
+            <div class="row g-4" id="jobListings">
+                <div class="col-12">
+                    <p class="text-muted text-center">Loading jobs...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Job Detail Modal -->
+    <div class="modal fade" id="jobModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalJobTitle"></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="jobDetails"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" id="applyBtn">Apply Now</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Saved Jobs Floating Button -->
+    <button class="saved-jobs-btn" id="savedJobsBtn" title="View saved jobs" aria-label="View your saved jobs">
+        <i class="fas fa-heart"></i>
+        <span class="saved-jobs-badge" id="savedJobsBadge" style="display: none;">0</span>
+    </button>
+
+    <!-- Saved Jobs Modal -->
+    <div class="saved-jobs-modal" id="savedJobsModal">
+        <div class="saved-jobs-content">
+            <div class="saved-jobs-header">
+                <h2>
+                    <i class="fas fa-heart me-3" style="color: #dc3545;"></i>Saved Jobs
+                </h2>
+                <button class="close-btn" id="closeSavedModal" aria-label="Close saved jobs">&times;</button>
+            </div>
+            <div class="saved-jobs-list" id="savedJobsList">
+                <div class="no-saved-jobs">
+                    <i class="fas fa-heart-broken"></i>
+                    <p>No saved jobs yet. Start saving your favorite jobs!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let allJobs = [];
+        let selectedJobId = null;
+        let savedJobs = JSON.parse(localStorage.getItem("savedJobs")) || [];
+        let notifiedJobs = JSON.parse(localStorage.getItem("notifiedJobs")) || [];
+
+        function loadJobs() {
+            allJobs = JSON.parse(localStorage.getItem("jobs")) || [
+                // Mumbai Jobs
+                {
+                    id: 1,
+                    title: "Senior Software Engineer",
+                    company: "Tech Corp India",
+                    location: "Mumbai",
+                    salary: "₹15,00,000 - ₹25,00,000",
+                    description: "We are looking for a Senior Software Engineer with expertise in full-stack development. You'll work on cutting-edge technologies and lead technical initiatives in our Mumbai office.",
+                    qualifications: "5+ years experience, JavaScript, React, Node.js, MongoDB, REST APIs",
+                    responsibilities: "Design and develop scalable applications, mentor junior developers, code review, participate in architecture decisions",
+                    type: "Full-time",
+                    experience: "5+",
+                    skills: "JavaScript, React, Node.js, MongoDB, REST APIs, AWS",
+                    posted: new Date(),
+                    deadline: new Date(Date.now() + 30*24*60*60*1000)
+                },
+                {
+                    id: 2,
+                    title: "UI/UX Designer",
+                    company: "Design Studio Mumbai",
+                    location: "Mumbai",
+                    salary: "₹10,00,000 - ₹15,00,000",
+                    description: "Creative UI/UX Designer needed for innovative projects. Join our creative team in Mumbai and design beautiful user experiences.",
+                    qualifications: "3+ years experience, Figma, Adobe XD, UI/UX principles, Web design, Mobile design",
+                    responsibilities: "Create user interfaces, conduct user research, design prototypes, create design systems, collaborate with developers",
+                    type: "Full-time",
+                    experience: "3+",
+                    skills: "Figma, Adobe XD, Prototyping, User Research, Visual Design",
+                    posted: new Date(),
+                    deadline: new Date(Date.now() + 30*24*60*60*1000)
+                },
+                // Pune Jobs
+                {
+                    id: 3,
+                    title: "Data Scientist",
+                    company: "Data Analytics Inc",
+                    location: "Pune",
+                    salary: "₹12,00,000 - ₹18,00,000",
+                    description: "Data Scientist for machine learning projects. Work on real-world data challenges and build predictive models in Pune's tech hub.",
+                    qualifications: "Python, Machine Learning, Statistics, SQL, Data Analysis, Scikit-learn or TensorFlow",
+                    responsibilities: "Build ML models, analyze data, create dashboards, optimize algorithms, present findings",
+                    type: "Full-time",
+                    experience: "4+",
+                    skills: "Python, Machine Learning, Statistics, SQL, TensorFlow, Scikit-learn",
+                    posted: new Date(),
+                    deadline: new Date(Date.now() + 30*24*60*60*1000)
+                },
+                {
+                    id: 4,
+                    title: "DevOps Engineer",
+                    company: "Cloud Solutions Pune",
+                    location: "Pune",
+                    salary: "₹11,00,000 - ₹16,00,000",
+                    description: "Experienced DevOps Engineer to manage cloud infrastructure and CI/CD pipelines.",
+                    qualifications: "3+ years DevOps experience, Docker, Kubernetes, AWS, CI/CD, Linux",
+                    responsibilities: "Manage cloud infrastructure, implement CI/CD pipelines, monitor systems, optimize performance",
+                    type: "Full-time",
+                    experience: "3+",
+                    skills: "Docker, Kubernetes, AWS, Jenkins, GitLab CI, Linux, Terraform",
+                    posted: new Date(),
+                    deadline: new Date(Date.now() + 30*24*60*60*1000)
+                },
+                // Bangalore Jobs
+                {
+                    id: 5,
+                    title: "Full Stack Developer",
+                    company: "Tech Innovations Bangalore",
+                    location: "Bangalore",
+                    salary: "₹12,00,000 - ₹18,00,000",
+                    description: "Full Stack Developer for building modern web applications using latest technologies.",
+                    qualifications: "3+ years experience, React, Node.js, MongoDB, MySQL, REST APIs",
+                    responsibilities: "Develop frontend and backend, optimize database queries, create scalable solutions",
+                    type: "Full-time",
+                    experience: "3+",
+                    skills: "React, Node.js, MongoDB, MySQL, AWS, Docker",
+                    posted: new Date(),
+                    deadline: new Date(Date.now() + 30*24*60*60*1000)
+                },
+                {
+                    id: 6,
+                    title: "Android Developer",
+                    company: "Mobile Apps Studio",
+                    location: "Bangalore",
+                    salary: "₹10,00,000 - ₹15,00,000",
+                    description: "Android Developer to build native Android applications with modern architecture.",
+                    qualifications: "2+ years Android development, Java/Kotlin, Android SDK, Firebase",
+                    responsibilities: "Develop Android apps, implement UI designs, optimize performance, unit testing",
+                    type: "Full-time",
+                    experience: "2+",
+                    skills: "Kotlin, Java, Android SDK, Firebase, Material Design",
+                    posted: new Date(),
+                    deadline: new Date(Date.now() + 30*24*60*60*1000)
+                },
+                // Hyderabad Jobs
+                {
+                    id: 7,
+                    title: "Java Developer",
+                    company: "Enterprise Solutions Hyderabad",
+                    location: "Hyderabad",
+                    salary: "₹11,00,000 - ₹16,00,000",
+                    description: "Java Developer for building enterprise applications and microservices.",
+                    qualifications: "3+ years Java, Spring Boot, Microservices, SQL, REST APIs",
+                    responsibilities: "Develop scalable applications, write clean code, participate in code reviews",
+                    type: "Full-time",
+                    experience: "3+",
+                    skills: "Java, Spring Boot, Microservices, SQL, Docker, AWS",
+                    posted: new Date(),
+                    deadline: new Date(Date.now() + 30*24*60*60*1000)
+                },
+                {
+                    id: 8,
+                    title: "QA Automation Engineer",
+                    company: "Quality Assurance Tech",
+                    location: "Hyderabad",
+                    salary: "₹8,00,000 - ₹12,00,000",
+                    description: "QA Automation Engineer to develop and maintain automated test suites.",
+                    qualifications: "2+ years QA automation, Selenium, Python, TestNG, JIRA",
+                    responsibilities: "Write automation scripts, execute tests, report bugs, improve test coverage",
+                    type: "Full-time",
+                    experience: "2+",
+                    skills: "Selenium, Python, TestNG, JIRA, Jenkins, SQL",
+                    posted: new Date(),
+                    deadline: new Date(Date.now() + 30*24*60*60*1000)
+                },
+                // Delhi/Gurugram Jobs
+                {
+                    id: 9,
+                    title: "Business Analyst",
+                    company: "Consulting Firm Delhi",
+                    location: "Delhi",
+                    salary: "₹10,00,000 - ₹14,00,000",
+                    description: "Business Analyst to gather requirements and analyze business processes.",
+                    qualifications: "2+ years BA experience, Requirements analysis, Documentation, SQL basics",
+                    responsibilities: "Gather requirements, create documentation, analyze business processes, stakeholder management",
+                    type: "Full-time",
+                    experience: "2+",
+                    skills: "Requirements Analysis, Documentation, SQL, JIRA, Excel",
+                    posted: new Date(),
+                    deadline: new Date(Date.now() + 30*24*60*60*1000)
+                },
+                {
+                    id: 10,
+                    title: "Frontend Developer",
+                    company: "Web Solutions Gurugram",
+                    location: "Gurugram",
+                    salary: "₹11,00,000 - ₹15,00,000",
+                    description: "Frontend Developer to build responsive and interactive web applications.",
+                    qualifications: "2+ years experience, React/Vue, HTML5, CSS3, JavaScript, REST APIs",
+                    responsibilities: "Build responsive UIs, implement designs, optimize performance, write clean code",
+                    type: "Full-time",
+                    experience: "2+",
+                    skills: "React, HTML5, CSS3, JavaScript, Webpack, Git",
+                    posted: new Date(),
+                    deadline: new Date(Date.now() + 30*24*60*60*1000)
+                },
+                // Chennai Jobs
+                {
+                    id: 11,
+                    title: "Python Developer",
+                    company: "AI Solutions Chennai",
+                    location: "Chennai",
+                    salary: "₹10,00,000 - ₹15,00,000",
+                    description: "Python Developer for building AI and machine learning applications.",
+                    qualifications: "2+ years Python, FastAPI, Django, PostgreSQL, Machine Learning basics",
+                    responsibilities: "Develop Python applications, optimize code, integrate ML models, documentation",
+                    type: "Full-time",
+                    experience: "2+",
+                    skills: "Python, FastAPI, Django, PostgreSQL, Pandas, NumPy",
+                    posted: new Date(),
+                    deadline: new Date(Date.now() + 30*24*60*60*1000)
+                },
+                {
+                    id: 12,
+                    title: "Database Administrator",
+                    company: "Data Management Solutions",
+                    location: "Chennai",
+                    salary: "₹9,00,000 - ₹13,00,000",
+                    description: "Database Administrator to manage and optimize database systems.",
+                    qualifications: "3+ years DBA experience, MySQL, PostgreSQL, Oracle, Backup/Recovery",
+                    responsibilities: "Manage databases, optimize performance, ensure backup/recovery, security",
+                    type: "Full-time",
+                    experience: "3+",
+                    skills: "MySQL, PostgreSQL, Oracle, Backup/Recovery, Linux",
+                    posted: new Date(),
+                    deadline: new Date(Date.now() + 30*24*60*60*1000)
+                },
+                // Nagpur Jobs
+                {
+                    id: 13,
+                    title: "Software Engineer Trainee",
+                    company: "Tech Training Academy",
+                    location: "Nagpur",
+                    salary: "₹3,50,000 - ₹5,00,000",
+                    description: "Trainee position for fresh graduates to learn and grow in software development.",
+                    qualifications: "BE/BTech in CS/IT, Basic programming knowledge, Willingness to learn",
+                    responsibilities: "Learn software development, work on projects, assist senior developers, code reviews",
+                    type: "Full-time",
+                    experience: "0",
+                    skills: "C, Java, Python, SQL, Problem Solving",
+                    posted: new Date(),
+                    deadline: new Date(Date.now() + 30*24*60*60*1000)
+                },
+                {
+                    id: 14,
+                    title: "IT Support Specialist",
+                    company: "Tech Support Services",
+                    location: "Nagpur",
+                    salary: "₹3,00,000 - ₹4,50,000",
+                    description: "IT Support Specialist to provide technical support to end users.",
+                    qualifications: "Diploma/Bachelor in IT, Troubleshooting skills, Customer service, Windows/Linux",
+                    responsibilities: "Provide technical support, troubleshoot issues, maintain hardware, user training",
+                    type: "Full-time",
+                    experience: "1+",
+                    skills: "Windows, Linux, Troubleshooting, Networking, Customer Service",
+                    posted: new Date(),
+                    deadline: new Date(Date.now() + 30*24*60*60*1000)
+                },
+                // Kolkata Jobs
+                {
+                    id: 15,
+                    title: "Web Developer",
+                    company: "Digital Services Kolkata",
+                    location: "Kolkata",
+                    salary: "₹8,00,000 - ₹12,00,000",
+                    description: "Web Developer to build and maintain web applications.",
+                    qualifications: "2+ years web development, HTML5, CSS3, JavaScript, PHP/Python, MySQL",
+                    responsibilities: "Build web applications, fix bugs, optimize performance, write documentation",
+                    type: "Full-time",
+                    experience: "2+",
+                    skills: "HTML5, CSS3, JavaScript, PHP, MySQL, Git",
+                    posted: new Date(),
+                    deadline: new Date(Date.now() + 30*24*60*60*1000)
+                },
+                // Noida Jobs
+                {
+                    id: 16,
+                    title: "iOS Developer",
+                    company: "Mobile Development Noida",
+                    location: "Noida",
+                    salary: "₹10,00,000 - ₹15,00,000",
+                    description: "iOS Developer to build native iPhone and iPad applications.",
+                    qualifications: "2+ years iOS development, Swift, Objective-C, Xcode, CocoaPods",
+                    responsibilities: "Develop iOS apps, implement UI designs, fix bugs, optimize performance",
+                    type: "Full-time",
+                    experience: "2+",
+                    skills: "Swift, Objective-C, Xcode, CocoaPods, Git",
+                    posted: new Date(),
+                    deadline: new Date(Date.now() + 30*24*60*60*1000)
+                },
+                // Ahmedabad Jobs
+                {
+                    id: 17,
+                    title: "Product Manager",
+                    company: "Product Innovation Ahmedabad",
+                    location: "Ahmedabad",
+                    salary: "₹12,00,000 - ₹18,00,000",
+                    description: "Product Manager to lead product development and strategy.",
+                    qualifications: "3+ years product management, Product strategy, Analytics, Stakeholder management",
+                    responsibilities: "Define product strategy, gather requirements, prioritize features, metrics analysis",
+                    type: "Full-time",
+                    experience: "3+",
+                    skills: "Product Strategy, Analytics, Jira, SQL, Excel, Communication",
+                    posted: new Date(),
+                    deadline: new Date(Date.now() + 30*24*60*60*1000)
+                },
+                // Remote Jobs
+                {
+                    id: 18,
+                    title: "Content Writer",
+                    company: "Digital Marketing Agency",
+                    location: "Remote",
+                    salary: "₹5,00,000 - ₹8,00,000",
+                    description: "Content Writer to create engaging content for blogs, websites, and social media.",
+                    qualifications: "2+ years content writing, Strong writing skills, SEO knowledge, Research ability",
+                    responsibilities: "Write blog posts, create website content, social media content, SEO optimization",
+                    type: "Full-time",
+                    experience: "2+",
+                    skills: "Content Writing, SEO, Copywriting, Research, WordPress",
+                    posted: new Date(),
+                    deadline: new Date(Date.now() + 30*24*60*60*1000)
+                },
+                {
+                    id: 19,
+                    title: "Graphic Designer",
+                    company: "Creative Studio Remote",
+                    location: "Remote",
+                    salary: "₹6,00,000 - ₹10,00,000",
+                    description: "Graphic Designer to create visual content for various marketing materials.",
+                    qualifications: "2+ years design experience, Adobe Creative Suite, Brand knowledge, Attention to detail",
+                    responsibilities: "Create graphics, design layouts, brand consistency, client collaboration",
+                    type: "Full-time",
+                    experience: "2+",
+                    skills: "Adobe Photoshop, Illustrator, InDesign, Figma, Typography",
+                    posted: new Date(),
+                    deadline: new Date(Date.now() + 30*24*60*60*1000)
+                },
+                {
+                    id: 20,
+                    title: "Virtual Assistant",
+                    company: "Business Support Services",
+                    location: "Remote",
+                    salary: "₹3,50,000 - ₹5,50,000",
+                    description: "Virtual Assistant to provide administrative support to executives.",
+                    qualifications: "1+ years experience, Organization skills, Communication, Time management",
+                    responsibilities: "Schedule management, email handling, document preparation, research",
+                    type: "Full-time",
+                    experience: "1+",
+                    skills: "Organization, Communication, Excel, Google Workspace, Time Management",
+                    posted: new Date(),
+                    deadline: new Date(Date.now() + 30*24*60*60*1000)
+                },
+                // Additional Maharashtra cities
+                {
+                    id: 21,
+                    title: "Backend Developer",
+                    company: "Software House Aurangabad",
+                    location: "Aurangabad",
+                    salary: "₹8,00,000 - ₹12,00,000",
+                    description: "Backend Developer to build robust server-side applications.",
+                    qualifications: "2+ years backend development, Node.js/Python/Java, Databases, REST APIs",
+                    responsibilities: "Develop APIs, optimize database queries, system design, code documentation",
+                    type: "Full-time",
+                    experience: "2+",
+                    skills: "Node.js, Python, Java, MongoDB, PostgreSQL, REST APIs",
+                    posted: new Date(),
+                    deadline: new Date(Date.now() + 30*24*60*60*1000)
+                },
+                {
+                    id: 22,
+                    title: "Technical Writer",
+                    company: "Documentation Services",
+                    location: "Nashik",
+                    salary: "₹5,50,000 - ₹8,00,000",
+                    description: "Technical Writer to create documentation for software products.",
+                    qualifications: "1+ years technical writing, Software documentation, User manuals, API documentation",
+                    responsibilities: "Create technical documentation, API docs, user guides, maintain documentation",
+                    type: "Full-time",
+                    experience: "1+",
+                    skills: "Technical Writing, Documentation, Markdown, API documentation, Tools",
+                    posted: new Date(),
+                    deadline: new Date(Date.now() + 30*24*60*60*1000)
+                }
+            ];
+
+            displayJobs(allJobs);
+        }
+
+        function displayJobs(jobs) {
+            const container = document.getElementById("jobListings");
+            
+            if (jobs.length === 0) {
+                container.innerHTML = `
+                    <div class="col-12">
+                        <div class="no-results">
+                            <i class="fas fa-search"></i>
+                            <h4>No jobs found</h4>
+                            <p>Try adjusting your filters or search criteria</p>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            // Show results count
+            const resultsHTML = `<div class="results-count col-12">Showing ${jobs.length} job${jobs.length !== 1 ? 's' : ''}</div>`;
+            
+            const cardsHTML = jobs.map(job => {
+                const colors = ['bg-primary', 'bg-success', 'bg-info', 'bg-warning', 'bg-danger', 'bg-secondary'];
+                const color = colors[job.id % colors.length];
+                const logoChar = job.company.charAt(0).toUpperCase();
+                
+                return `
+                    <div class="col-lg-4 col-md-6 col-sm-12">
+                        <div class="job-card">
+                            <!-- Card Header with Logo -->
+                            <div class="job-card-header">
+                                <div class="company-logo ${color}">
+                                    ${logoChar}
+                                </div>
+                                <div class="company-info">
+                                    <h6>${job.company}</h6>
+                                    <small class="text-muted">${job.type}</small>
+                                </div>
+                            </div>
+                            
+                            <!-- Card Body -->
+                            <div class="job-card-body">
+                                <h5 class="job-title">${job.title}</h5>
+                                
+                                <div class="job-meta">
+                                    <div class="meta-item">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                        <span>${job.location}</span>
+                                    </div>
+                                    <div class="meta-item">
+                                        <i class="fas fa-briefcase"></i>
+                                        <span>${job.experience}${job.experience === '0' ? ' - Fresher' : '+'} yrs</span>
+                                    </div>
+                                </div>
+
+                                <div class="job-badges">
+                                    <span class="badge-custom badge-type">${job.type}</span>
+                                    <span class="badge-custom badge-level">${job.experience === '0' ? 'Fresher' : job.experience + '+ Years'}</span>
+                                </div>
+
+                                <div class="salary-range">
+                                    ${job.salary}
+                                </div>
+
+                                <p class="job-description">
+                                    ${job.description}
+                                </p>
+                            </div>
+
+                            <!-- Card Footer -->
+                            <div class="job-card-footer">
+                                <div class="action-buttons">
+                                    <button class="apply-btn" onclick="applyForJob(${job.id}, '${job.title}', '${job.company.replace(/'/g, "\\'")}')">
+                                        <i class="fas fa-paper-plane me-2"></i>Apply Now
+                                    </button>
+                                </div>
+                                <div class="secondary-actions">
+                                    <button class="action-icon save-btn" onclick="toggleSaveJob(${job.id})" 
+                                            data-job-id="${job.id}"
+                                            title="Save job" 
+                                            aria-label="Save job for later">
+                                        <i class="far fa-heart"></i>
+                                    </button>
+                                    <button class="action-icon notify-btn" onclick="toggleNotify(${job.id})"
+                                            data-job-id="${job.id}"
+                                            title="Get notified about similar jobs" 
+                                            aria-label="Enable job notifications">
+                                        <i class="far fa-bell"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = resultsHTML + cardsHTML;
+            
+            // Restore saved and notified states
+            savedJobs.forEach(savedJob => {
+                const saveBtn = document.querySelector(`.save-btn[data-job-id="${savedJob.id}"]`);
+                if (saveBtn) {
+                    saveBtn.classList.add('saved');
+                    saveBtn.innerHTML = '<i class="fas fa-heart"></i>';
+                }
+            });
+            
+            notifiedJobs.forEach(notifiedJob => {
+                const notifyBtn = document.querySelector(`.notify-btn[data-job-id="${notifiedJob.id}"]`);
+                if (notifyBtn) {
+                    notifyBtn.classList.add('notified');
+                    notifyBtn.innerHTML = '<i class="fas fa-bell"></i>';
+                }
+            });
+            
+            updateSavedJobsBadge();
+        }
+
+        // Enhanced Apply Function
+        function applyForJob(jobId, jobTitle, company) {
+            const currentUser = JSON.parse(sessionStorage.getItem("currentUser"));
+            if (!currentUser) {
+                alert("Please login to apply for jobs");
+                window.location.href = "index.html";
+                return;
+            }
+
+            const job = allJobs.find(j => j.id === jobId);
+            let applications = JSON.parse(localStorage.getItem("applications")) || [];
+            
+            const alreadyApplied = applications.some(app => app.jobId === jobId && app.userId === currentUser.email);
+            if (alreadyApplied) {
+                alert(`You have already applied for ${jobTitle} at ${company}`);
+                return;
+            }
+
+            applications.push({
+                jobId: jobId,
+                jobTitle: jobTitle,
+                company: company,
+                userId: currentUser.email,
+                appliedDate: new Date().toISOString(),
+                status: "Applied"
+            });
+
+            localStorage.setItem("applications", JSON.stringify(applications));
+            showToast(`✅ Successfully applied for ${jobTitle}!`, 'success');
+            console.log(`Applied for Job ID: ${jobId}, Title: ${jobTitle}, Company: ${company}`);
+        }
+
+        // ==========================================
+        // SAVE JOB FUNCTIONALITY
+        // ==========================================
+        function toggleSaveJob(jobId) {
+            const job = allJobs.find(j => j.id === jobId);
+            const btn = document.querySelector(`.save-btn[data-job-id="${jobId}"]`);
+            
+            const index = savedJobs.findIndex(j => j.id === jobId);
+            
+            if (index > -1) {
+                // Remove from saved
+                savedJobs.splice(index, 1);
+                btn.classList.remove('saved');
+                btn.innerHTML = '<i class="far fa-heart"></i>';
+                showToast(`${job.title} removed from saved jobs`, 'info');
+            } else {
+                // Add to saved
+                savedJobs.push({
+                    id: jobId,
+                    title: job.title,
+                    company: job.company,
+                    location: job.location,
+                    salary: job.salary,
+                    savedDate: new Date().toISOString()
+                });
+                btn.classList.add('saved');
+                btn.innerHTML = '<i class="fas fa-heart"></i>';
+                showToast(`✅ ${job.title} saved!`, 'success');
+            }
+            
+            localStorage.setItem("savedJobs", JSON.stringify(savedJobs));
+            updateSavedJobsBadge();
+        }
+
+        // ==========================================
+        // NOTIFY ME FUNCTIONALITY
+        // ==========================================
+        function toggleNotify(jobId) {
+            const job = allJobs.find(j => j.id === jobId);
+            const btn = document.querySelector(`.notify-btn[data-job-id="${jobId}"]`);
+            
+            const index = notifiedJobs.findIndex(j => j.id === jobId);
+            
+            if (index > -1) {
+                // Remove from notified
+                notifiedJobs.splice(index, 1);
+                btn.classList.remove('notified');
+                btn.innerHTML = '<i class="far fa-bell"></i>';
+                showToast(`Notifications disabled for ${job.title}`, 'info');
+            } else {
+                // Add to notified
+                notifiedJobs.push({
+                    id: jobId,
+                    title: job.title,
+                    company: job.company,
+                    keywords: job.skills
+                });
+                btn.classList.add('notified');
+                btn.innerHTML = '<i class="fas fa-bell"></i>';
+                showToast(`🔔 You'll be notified about similar jobs`, 'success');
+            }
+            
+            localStorage.setItem("notifiedJobs", JSON.stringify(notifiedJobs));
+        }
+
+        // ==========================================
+        // TOAST NOTIFICATION
+        // ==========================================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast-notification ${type}`;
+            toast.innerHTML = `
+                <i class="fas fa-check-circle toast-icon"></i>
+                <div class="toast-content">${message}</div>
+                <button class="toast-close" onclick="this.parentElement.remove()">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.remove();
+                }
+            }, 4000);
+        }
+
+        // ==========================================
+        // SAVED JOBS BADGE & MODAL
+        // ==========================================
+        function updateSavedJobsBadge() {
+            const badge = document.getElementById('savedJobsBadge');
+            if (savedJobs.length > 0) {
+                badge.textContent = savedJobs.length;
+                badge.style.display = 'flex';
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+
+        function displaySavedJobs() {
+            const list = document.getElementById('savedJobsList');
+            
+            if (savedJobs.length === 0) {
+                list.innerHTML = `
+                    <div class="no-saved-jobs">
+                        <i class="fas fa-heart-broken"></i>
+                        <p>No saved jobs yet. Start saving your favorite jobs!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            list.innerHTML = savedJobs.map((job, index) => `
+                <div class="saved-job-item">
+                    <div class="saved-job-info">
+                        <h5>${job.title}</h5>
+                        <div class="saved-job-company">${job.company}</div>
+                        <div class="saved-job-location">
+                            <i class="fas fa-map-marker-alt me-1"></i>${job.location}
+                        </div>
+                        <div style="margin-top: 8px; color: #007bff; font-weight: 600;">
+                            ${job.salary}
+                        </div>
+                    </div>
+                    <button class="remove-saved-btn" onclick="removeSavedJob(${index})">
+                        <i class="fas fa-trash me-1"></i>Remove
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function removeSavedJob(index) {
+            const job = savedJobs[index];
+            savedJobs.splice(index, 1);
+            localStorage.setItem("savedJobs", JSON.stringify(savedJobs));
+            displaySavedJobs();
+            updateSavedJobsBadge();
+            showToast(`Removed from saved jobs`, 'info');
+        }
+
+        // ==========================================
+        // EVENT LISTENERS FOR SAVED JOBS
+        // ==========================================
+        document.getElementById('savedJobsBtn').addEventListener('click', function() {
+            document.getElementById('savedJobsModal').classList.add('active');
+            displaySavedJobs();
+        });
+
+        document.getElementById('closeSavedModal').addEventListener('click', function() {
+            document.getElementById('savedJobsModal').classList.remove('active');
+        });
+
+        document.getElementById('savedJobsModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                this.classList.remove('active');
+            }
+        });
+
+        function viewJobDetails(jobId) {
+            selectedJobId = jobId;
+            const job = allJobs.find(j => j.id === jobId);
+            
+            document.getElementById("modalJobTitle").textContent = job.title;
+            document.getElementById("jobDetails").innerHTML = `
+                <div class="job-detail-container">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p><strong>Company:</strong> ${job.company}</p>
+                            <p><strong>Location:</strong> 📍 ${job.location}</p>
+                            <p><strong>Job Type:</strong> 💼 ${job.type}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Salary Range:</strong> 💰 ${job.salary}</p>
+                            <p><strong>Experience Required:</strong> 📊 ${job.experience} years</p>
+                            <p><strong>Application Deadline:</strong> 📅 ${job.deadline ? new Date(job.deadline).toLocaleDateString() : 'Open'}</p>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <h6 class="mt-3"><strong>Job Description</strong></h6>
+                    <p>${job.description}</p>
+
+                    <h6 class="mt-3"><strong>Key Responsibilities</strong></h6>
+                    <ul>
+                        ${job.responsibilities.split(',').map(resp => `<li>${resp.trim()}</li>`).join('')}
+                    </ul>
+
+                    <h6 class="mt-3"><strong>Required Qualifications</strong></h6>
+                    <ul>
+                        ${job.qualifications.split(',').map(qual => `<li>${qual.trim()}</li>`).join('')}
+                    </ul>
+
+                    <h6 class="mt-3"><strong>Required Skills</strong></h6>
+                    <div class="mb-3">
+                        ${job.skills ? job.skills.split(',').map(skill => `<span class="badge bg-info me-2 mb-2">${skill.trim()}</span>`).join('') : '<p class="text-muted">Check the qualifications above</p>'}
+                    </div>
+
+                    <hr>
+                    <small class="text-muted">Posted on: ${new Date(job.posted).toLocaleDateString()}</small>
+                </div>
+            `;
+
+            new bootstrap.Modal(document.getElementById("jobModal")).show();
+        }
+
+        document.getElementById("applyBtn").addEventListener("click", function() {
+            const currentUser = JSON.parse(sessionStorage.getItem("currentUser"));
+            if (!currentUser) {
+                alert("Please login to apply");
+                window.location.href = "index.html";
+                return;
+            }
+
+            const job = allJobs.find(j => j.id === selectedJobId);
+            let applications = JSON.parse(localStorage.getItem("applications")) || [];
+            
+            const alreadyApplied = applications.some(app => app.jobId === selectedJobId && app.userId === currentUser.email);
+            if (alreadyApplied) {
+                alert("You have already applied for this job!");
+                return;
+            }
+
+            applications.push({
+                jobId: selectedJobId,
+                jobTitle: job.title,
+                company: job.company,
+                userId: currentUser.email,
+                appliedDate: new Date().toISOString(),
+                status: "Applied"
+            });
+
+            localStorage.setItem("applications", JSON.stringify(applications));
+            alert("Application submitted successfully!");
+            bootstrap.Modal.getInstance(document.getElementById("jobModal")).hide();
+        });
+
+        // Search functionality
+        document.getElementById("searchInput").addEventListener("keyup", function() {
+            applyFilters();
+        });
+
+        // Location filter
+        document.getElementById("filterLocation").addEventListener("change", function() {
+            applyFilters();
+        });
+
+        // Job type filter
+        document.getElementById("filterJobType").addEventListener("change", function() {
+            applyFilters();
+        });
+
+        // Experience filter
+        document.getElementById("filterExperience").addEventListener("change", function() {
+            applyFilters();
+        });
+
+        // Reset filters button
+        document.getElementById("resetFilters").addEventListener("click", function() {
+            document.getElementById("searchInput").value = "";
+            document.getElementById("filterLocation").value = "";
+            document.getElementById("filterJobType").value = "";
+            document.getElementById("filterExperience").value = "";
+            displayJobs(allJobs);
+        });
+
+        // Apply all filters
+        function applyFilters() {
+            const searchTerm = document.getElementById("searchInput").value.toLowerCase();
+            const location = document.getElementById("filterLocation").value;
+            const jobType = document.getElementById("filterJobType").value;
+            const experience = document.getElementById("filterExperience").value;
+
+            let filtered = allJobs.filter(job => {
+                // Search filter
+                const matchesSearch = !searchTerm || 
+                    job.title.toLowerCase().includes(searchTerm) ||
+                    job.company.toLowerCase().includes(searchTerm) ||
+                    job.skills.toLowerCase().includes(searchTerm);
+
+                // Location filter
+                const matchesLocation = !location || job.location === location;
+
+                // Job type filter
+                const matchesJobType = !jobType || job.type === jobType;
+
+                // Experience filter
+                const matchesExperience = !experience || 
+                    (experience === '0' && job.experience === '0') ||
+                    (experience !== '0' && parseInt(job.experience) >= parseInt(experience));
+
+                return matchesSearch && matchesLocation && matchesJobType && matchesExperience;
+            });
+
+            displayJobs(filtered);
+        }
+
+        window.addEventListener('load', loadJobs);
+    </script>
+</body>
+</html>

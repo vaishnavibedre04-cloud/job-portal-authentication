@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Portal - Register</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Our CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="register-container">
+
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-5">
+
+                <div class="card p-5 shadow-lg">
+                    <h2 class="text-center mb-4">
+                        <span style="font-size: 2rem;">💼</span><br>
+                        Create Account
+                    </h2>
+
+                    <div id="successMessage"></div>
+                    <div id="errorMessage"></div>
+
+                    <form id="registerForm">
+                        <div class="mb-3">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" id="regName" name="name" class="form-control" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" id="regEmail" name="email" class="form-control" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Contact No</label>
+                            <input type="tel" id="regContact" name="contact" class="form-control" placeholder="10-digit number" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Gender</label>
+                            <select id="regGender" name="gender" class="form-control" required>
+                                <option value="">Select Gender</option>
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Password</label>
+                            <input type="password" id="regPassword" name="password" class="form-control" required>
+                            <small class="text-muted d-block mt-2"><strong>Strong Password Requirements:</strong></small>
+                            <ul style="font-size: 0.85rem; margin-top: 8px; margin-bottom: 0;">
+                                <li>Minimum 8 characters</li>
+                                <li>At least 1 uppercase letter (A-Z)</li>
+                                <li>At least 1 lowercase letter (a-z)</li>
+                                <li>At least 1 number (0-9)</li>
+                                <li>At least 1 special character (!@#$%^&*)</li>
+                            </ul>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Confirm Password</label>
+                            <input type="password" id="regConfirmPassword" name="confirmPassword" class="form-control" required>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">Register As</label>
+                            <select id="regRole" name="role" class="form-control" required>
+                                <option value="">Select Your Role</option>
+                                <option value="candidate">Job Seeker</option>
+                                <option value="employer">Employer</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn btn-success w-100 btn-lg">
+                            Register
+                        </button>
+                    </form>
+
+                    <hr class="my-4">
+
+                    <p class="text-center">
+                        Already have an account?
+                        <a href="index.html" class="fw-bold">Login here</a>
+                    </p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Our JavaScript -->
+    <script src="script.js"></script>
+    <script>
+        document.getElementById("registerForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            const name = document.getElementById("regName").value;
+            const email = document.getElementById("regEmail").value;
+            const contact = document.getElementById("regContact").value;
+            const gender = document.getElementById("regGender").value;
+            const password = document.getElementById("regPassword").value;
+            const confirmPassword = document.getElementById("regConfirmPassword").value;
+            const role = document.getElementById("regRole").value;
+
+            // Validate contact number
+            if (!/^\d{10}$/.test(contact)) {
+                showError("Contact number must be 10 digits!");
+                return;
+            }
+
+            // Validate password strength
+            const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+            if (!passwordRegex.test(password)) {
+                showError("Password must contain at least 8 characters, including uppercase, lowercase, number, and special character!");
+                return;
+            }
+
+            // Check if passwords match
+            if (password !== confirmPassword) {
+                showError("Passwords do not match!");
+                return;
+            }
+
+            let users = JSON.parse(localStorage.getItem("users")) || [];
+
+            // Check if email already exists
+            const userExists = users.find(user => user.email === email);
+            if (userExists) {
+                showError("This email is already registered!");
+                return;
+            }
+
+            users.push({
+                name: name,
+                email: email,
+                contact: contact,
+                gender: gender,
+                password: password,
+                role: role
+            });
+
+            localStorage.setItem("users", JSON.stringify(users));
+            showSuccess("Registration successful! Redirecting to login...");
+            
+            setTimeout(() => {
+                window.location.href = "index.html";
+            }, 2000);
+        });
+
+        function showError(message) {
+            const errorDiv = document.getElementById("errorMessage");
+            errorDiv.innerHTML = `<div class="alert alert-danger alert-dismissible fade show" role="alert">
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>`;
+        }
+
+        function showSuccess(message) {
+            const successDiv = document.getElementById("successMessage");
+            successDiv.innerHTML = `<div class="alert alert-success alert-dismissible fade show" role="alert">
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>`;
+        }
+    </script>
+</body>
+</html>

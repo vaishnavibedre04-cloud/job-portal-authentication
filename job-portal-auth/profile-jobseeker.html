@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Seeker Profile - Job Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container">
+            <a class="navbar-brand" href="#">💼 JobPortal</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="dashboard-jobseeker.html">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="job-listings.html">Browse Jobs</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="my-applications.html">My Applications</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="profile-jobseeker.html">My Profile</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="index.html" id="logoutBtn">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5 pb-5">
+        <div class="row">
+            <div class="col-md-3">
+                <!-- Profile Sidebar -->
+                <div class="profile-header">
+                    <h2 id="profileName">John Doe</h2>
+                    <p id="profileRole" class="role-badge mt-2">Candidate</p>
+                </div>
+            </div>
+
+            <div class="col-md-9">
+                <div id="successMessage"></div>
+
+                <!-- Personal Information -->
+                <div class="profile-section">
+                    <h3>Personal Information</h3>
+                    <form id="personalForm">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label>Full Name</label>
+                                <input type="text" id="fullName" class="form-control" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label>Email</label>
+                                <input type="email" id="email" class="form-control" readonly>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label>Phone Number</label>
+                                <input type="tel" id="phone" class="form-control" placeholder="+1234567890">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label>Gender</label>
+                                <select id="gender" class="form-control">
+                                    <option value="">Select Gender</option>
+                                    <option value="male">Male</option>
+                                    <option value="female">Female</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label>Date of Birth</label>
+                                <input type="date" id="dob" class="form-control">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label>Location</label>
+                                <input type="text" id="location" class="form-control" placeholder="City, Country">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Save Personal Info</button>
+                    </form>
+                </div>
+
+                <!-- Professional Information -->
+                <div class="profile-section">
+                    <h3>Professional Information</h3>
+                    <form id="professionalForm">
+                        <div class="mb-3">
+                            <label>Headline</label>
+                            <input type="text" id="headline" class="form-control" placeholder="e.g., Senior Software Developer">
+                        </div>
+                        <div class="mb-3">
+                            <label>Summary</label>
+                            <textarea id="summary" class="form-control" rows="4" placeholder="Tell employers about your experience..."></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label>Skills (comma-separated)</label>
+                            <input type="text" id="skills" class="form-control" placeholder="e.g., JavaScript, React, Node.js">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Save Professional Info</button>
+                    </form>
+                </div>
+
+                <!-- Resume Upload -->
+                <div class="profile-section">
+                    <h3>Resume</h3>
+                    <form id="resumeForm">
+                        <div class="mb-3">
+                            <label>Upload Resume (PDF)</label>
+                            <input type="file" id="resume" class="form-control" accept=".pdf,.doc,.docx">
+                            <small class="text-muted">Accepted formats: PDF, DOC, DOCX (Max 5MB)</small>
+                        </div>
+                        <div id="resumeStatus"></div>
+                        <button type="submit" class="btn btn-primary">Upload Resume</button>
+                    </form>
+                </div>
+
+                <!-- Contact Details -->
+                <div class="profile-section">
+                    <h3>Contact Details</h3>
+                    <form id="contactForm">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label>LinkedIn</label>
+                                <input type="url" id="linkedin" class="form-control" placeholder="https://linkedin.com/in/...">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label>Portfolio Website</label>
+                                <input type="url" id="portfolio" class="form-control" placeholder="https://...">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label>GitHub</label>
+                            <input type="url" id="github" class="form-control" placeholder="https://github.com/...">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Save Contact Details</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Load and save job seeker profile
+        function loadJobSeekerProfile() {
+            const currentUser = JSON.parse(sessionStorage.getItem("currentUser"));
+            if (!currentUser || currentUser.role !== "candidate") {
+                window.location.href = "index.html";
+                return;
+            }
+
+            const profiles = JSON.parse(localStorage.getItem("profiles")) || {};
+            const profile = profiles[currentUser.email] || {};
+
+            document.getElementById("profileName").textContent = currentUser.name;
+            document.getElementById("fullName").value = profile.fullName || currentUser.name;
+            document.getElementById("email").value = currentUser.email;
+            document.getElementById("phone").value = profile.phone || currentUser.contact || '';
+            document.getElementById("gender").value = profile.gender || currentUser.gender || '';
+            document.getElementById("dob").value = profile.dob || '';
+            document.getElementById("location").value = profile.location || '';
+            document.getElementById("headline").value = profile.headline || '';
+            document.getElementById("summary").value = profile.summary || '';
+            document.getElementById("skills").value = profile.skills || '';
+            document.getElementById("linkedin").value = profile.linkedin || '';
+            document.getElementById("portfolio").value = profile.portfolio || '';
+            document.getElementById("github").value = profile.github || '';
+
+            if (profile.resume) {
+                document.getElementById("resumeStatus").innerHTML = `<p class="text-success">✓ Resume uploaded: ${profile.resumeName}</p>`;
+            }
+        }
+
+        function showSuccessMessage(message) {
+            const msg = document.getElementById("successMessage");
+            msg.innerHTML = `<div class="success-message">${message}</div>`;
+            setTimeout(() => msg.innerHTML = '', 3000);
+        }
+
+        document.getElementById("personalForm").addEventListener("submit", function(e) {
+            e.preventDefault();
+            const currentUser = JSON.parse(sessionStorage.getItem("currentUser"));
+            let profiles = JSON.parse(localStorage.getItem("profiles")) || {};
+            
+            profiles[currentUser.email] = profiles[currentUser.email] || {};
+            profiles[currentUser.email].fullName = document.getElementById("fullName").value;
+            profiles[currentUser.email].phone = document.getElementById("phone").value;
+            profiles[currentUser.email].gender = document.getElementById("gender").value;
+            profiles[currentUser.email].dob = document.getElementById("dob").value;
+            profiles[currentUser.email].location = document.getElementById("location").value;
+
+            localStorage.setItem("profiles", JSON.stringify(profiles));
+            showSuccessMessage("Personal information saved successfully!");
+        });
+
+        document.getElementById("professionalForm").addEventListener("submit", function(e) {
+            e.preventDefault();
+            const currentUser = JSON.parse(sessionStorage.getItem("currentUser"));
+            let profiles = JSON.parse(localStorage.getItem("profiles")) || {};
+            
+            profiles[currentUser.email] = profiles[currentUser.email] || {};
+            profiles[currentUser.email].headline = document.getElementById("headline").value;
+            profiles[currentUser.email].summary = document.getElementById("summary").value;
+            profiles[currentUser.email].skills = document.getElementById("skills").value;
+
+            localStorage.setItem("profiles", JSON.stringify(profiles));
+            showSuccessMessage("Professional information saved successfully!");
+        });
+
+        document.getElementById("resumeForm").addEventListener("submit", function(e) {
+            e.preventDefault();
+            const currentUser = JSON.parse(sessionStorage.getItem("currentUser"));
+            const file = document.getElementById("resume").files[0];
+            
+            if (file) {
+                let profiles = JSON.parse(localStorage.getItem("profiles")) || {};
+                profiles[currentUser.email] = profiles[currentUser.email] || {};
+                profiles[currentUser.email].resume = "uploaded";
+                profiles[currentUser.email].resumeName = file.name;
+                
+                localStorage.setItem("profiles", JSON.stringify(profiles));
+                document.getElementById("resumeStatus").innerHTML = `<p class="text-success">✓ Resume uploaded: ${file.name}</p>`;
+                showSuccessMessage("Resume uploaded successfully!");
+            }
+        });
+
+        document.getElementById("contactForm").addEventListener("submit", function(e) {
+            e.preventDefault();
+            const currentUser = JSON.parse(sessionStorage.getItem("currentUser"));
+            let profiles = JSON.parse(localStorage.getItem("profiles")) || {};
+            
+            profiles[currentUser.email] = profiles[currentUser.email] || {};
+            profiles[currentUser.email].linkedin = document.getElementById("linkedin").value;
+            profiles[currentUser.email].portfolio = document.getElementById("portfolio").value;
+            profiles[currentUser.email].github = document.getElementById("github").value;
+
+            localStorage.setItem("profiles", JSON.stringify(profiles));
+            showSuccessMessage("Contact details saved successfully!");
+        });
+
+        window.addEventListener('load', loadJobSeekerProfile);
+    </script>
+</body>
+</html>

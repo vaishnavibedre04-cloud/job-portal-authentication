@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JobPortal – Home</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style-home.css">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="container">
+        <a href="#" class="logo">JobPortal</a>
+        <ul class="nav-links">
+            <li><a href="#">Home</a></li>
+            <li><a href="#">About</a></li>
+            <li><a href="#">Blog</a></li>
+            <li><a href="#">Contact</a></li>
+        </ul>
+        <div class="auth-buttons">
+            <a href="index.html" class="btn auth-login">Login</a>
+            <a href="create-account.html" class="btn auth-signup">Sign Up</a>
+            <a href="#" class="btn post-job">Post a Job</a>
+            <a href="#" class="btn want-job">Want a Job</a>
+            <button id="themeToggle" class="btn theme-toggle" aria-label="Toggle theme">🌙</button>
+            <button class="nav-toggle">☰</button>
+        </div>
+    </div>
+</nav>
+
+<header class="hero">
+    <div class="overlay"></div>
+    <div class="hero-content">
+        <p class="subtitle">We have 850,000 great job offers you deserve!</p>
+        <h1>Your Dream Job is Waiting</h1>
+        <div class="search-box">
+            <input type="text" placeholder="eg. Graphic, Web Developer">
+            <select>
+                <option value="">Category</option>
+                <option>Design</option>
+                <option>Development</option>
+                <option>Marketing</option>
+                <option>Sales</option>
+            </select>
+            <input type="text" placeholder="Location">
+            <button class="btn search-btn">Search</button>
+        </div>
+    </div>
+</header>
+
+<script>
+const toggle = document.querySelector('.nav-toggle');
+const links = document.querySelector('.nav-links');
+toggle.addEventListener('click', ()=> { links.classList.toggle('open'); });
+</script>
+
+<script src="js/theme.js"></script>
+
+</body>
+</html>

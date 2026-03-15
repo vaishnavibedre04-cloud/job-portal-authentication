@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Applications - Job Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container">
+            <a class="navbar-brand" href="#">💼 JobPortal</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="dashboard-employer.html">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="post-job.html">Post Job</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="manage-jobs.html">Manage Jobs</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="view-applications.html">Applications</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="profile-employer.html">Company Profile</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="index.html" id="logoutBtn">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5 pb-5">
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <h1>Job Applications 📥</h1>
+            </div>
+        </div>
+
+        <!-- Filter Options -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <select id="jobFilter" class="form-control">
+                    <option value="">Filter by Job</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <select id="statusFilter" class="form-control">
+                    <option value="">All Status</option>
+                    <option value="Applied">Applied</option>
+                    <option value="Under Review">Under Review</option>
+                    <option value="Accepted">Accepted</option>
+                    <option value="Rejected">Rejected</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Applications List -->
+        <div class="row" id="applicationsList">
+            <div class="col-md-12">
+                <p class="text-muted">Loading applications...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Detail Modal -->
+    <div class="modal fade" id="applicationModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTitle"></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="applicationDetails"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-danger" id="rejectBtn">Reject</button>
+                    <button type="button" class="btn btn-success" id="acceptBtn">Accept</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let allJobs = [];
+        let allApplications = [];
+        let selectedAppId = null;
+
+        function loadApplications() {
+            const currentUser = JSON.parse(sessionStorage.getItem("currentUser"));
+            if (!currentUser || currentUser.role !== "employer") {
+                window.location.href = "index.html";
+                return;
+            }
+
+            allJobs = JSON.parse(localStorage.getItem("jobs")) || [];
+            allApplications = JSON.parse(localStorage.getItem("applications")) || [];
+
+            const employerJobs = allJobs.filter(job => job.postedBy === currentUser.email);
+            const relevantApps = allApplications.filter(app => 
+                employerJobs.some(job => job.id === app.jobId)
+            );
+
+            // Populate job filter
+            const jobFilter = document.getElementById("jobFilter");
+            employerJobs.forEach(job => {
+                const option = document.createElement("option");
+                option.value = job.id;
+                option.textContent = job.title;
+                jobFilter.appendChild(option);
+            });
+
+            displayApplications(relevantApps);
+        }
+
+        function displayApplications(apps) {
+            const container = document.getElementById("applicationsList");
+            if (apps.length === 0) {
+                container.innerHTML = '<div class="col-md-12"><p class="text-muted">No applications yet.</p></div>';
+                return;
+            }
+
+            container.innerHTML = apps.map((app, index) => `
+                <div class="col-md-12 mb-3">
+                    <div class="dashboard-card">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <h5>${app.jobTitle}</h5>
+                                <p class="text-muted">Applicant: ${app.userId}</p>
+                                <small class="text-muted">Applied: ${new Date(app.appliedDate).toLocaleDateString()}</small>
+                            </div>
+                            <div class="col-md-4 text-end">
+                                <span class="badge bg-info">${app.status}</span>
+                                <br><br>
+                                <button class="btn btn-sm btn-primary" onclick="viewApplication(${index})">View Details</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function viewApplication(index) {
+            const app = allApplications[index];
+            selectedAppId = index;
+            const job = allJobs.find(j => j.id === app.jobId);
+
+            document.getElementById("modalTitle").textContent = `Application for ${app.jobTitle}`;
+            document.getElementById("applicationDetails").innerHTML = `
+                <p><strong>Applicant Email:</strong> ${app.userId}</p>
+                <p><strong>Job Title:</strong> ${app.jobTitle}</p>
+                <p><strong>Company:</strong> ${app.company}</p>
+                <p><strong>Applied Date:</strong> ${new Date(app.appliedDate).toLocaleDateString()}</p>
+                <p><strong>Current Status:</strong> ${app.status}</p>
+                <hr>
+                <h6>Job Details:</h6>
+                <p><strong>Description:</strong> ${job.description}</p>
+                <p><strong>Qualifications:</strong> ${job.qualifications}</p>
+            `;
+
+            new bootstrap.Modal(document.getElementById("applicationModal")).show();
+        }
+
+        document.getElementById("acceptBtn").addEventListener("click", function() {
+            const app = allApplications[selectedAppId];
+            app.status = "Accepted";
+            localStorage.setItem("applications", JSON.stringify(allApplications));
+            bootstrap.Modal.getInstance(document.getElementById("applicationModal")).hide();
+            loadApplications();
+            alert("Application accepted!");
+        });
+
+        document.getElementById("rejectBtn").addEventListener("click", function() {
+            const app = allApplications[selectedAppId];
+            app.status = "Rejected";
+            localStorage.setItem("applications", JSON.stringify(allApplications));
+            bootstrap.Modal.getInstance(document.getElementById("applicationModal")).hide();
+            loadApplications();
+            alert("Application rejected!");
+        });
+
+        document.getElementById("jobFilter").addEventListener("change", function() {
+            const currentUser = JSON.parse(sessionStorage.getItem("currentUser"));
+            const employerJobs = allJobs.filter(job => job.postedBy === currentUser.email);
+            
+            if (this.value) {
+                const filtered = allApplications.filter(app => app.jobId === parseInt(this.value));
+                displayApplications(filtered);
+            } else {
+                const relevantApps = allApplications.filter(app => 
+                    employerJobs.some(job => job.id === app.jobId)
+                );
+                displayApplications(relevantApps);
+            }
+        });
+
+        document.getElementById("statusFilter").addEventListener("change", function() {
+            const currentUser = JSON.parse(sessionStorage.getItem("currentUser"));
+            const employerJobs = allJobs.filter(job => job.postedBy === currentUser.email);
+            const relevantApps = allApplications.filter(app => 
+                employerJobs.some(job => job.id === app.jobId)
+            );
+            
+            if (this.value) {
+                const filtered = relevantApps.filter(app => app.status === this.value);
+                displayApplications(filtered);
+            } else {
+                displayApplications(relevantApps);
+            }
+        });
+
+        window.addEventListener('load', loadApplications);
+    </script>
+</body>
+</html>

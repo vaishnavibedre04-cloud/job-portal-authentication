@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post Job - Job Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container">
+            <a class="navbar-brand" href="#">💼 JobPortal</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="dashboard-employer.html">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="post-job.html">Post Job</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="manage-jobs.html">Manage Jobs</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="view-applications.html">Applications</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="profile-employer.html">Company Profile</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="index.html" id="logoutBtn">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5 pb-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card p-4 shadow">
+                    <h2 class="text-center mb-4">Post a New Job 📢</h2>
+
+                    <div id="successMessage"></div>
+
+                    <form id="postJobForm">
+                        <h4 class="mb-3">Job Details</h4>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label>Job Title *</label>
+                                <input type="text" id="jobTitle" class="form-control" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label>Job Type *</label>
+                                <select id="jobType" class="form-control" required>
+                                    <option value="">Select Type</option>
+                                    <option value="Full-time">Full-time</option>
+                                    <option value="Part-time">Part-time</option>
+                                    <option value="Contract">Contract</option>
+                                    <option value="Temporary">Temporary</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label>Location *</label>
+                                <input type="text" id="location" class="form-control" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label>Salary Range *</label>
+                                <input type="text" id="salary" class="form-control" placeholder="e.g., $80,000 - $120,000" required>
+                            </div>
+                        </div>
+
+                        <h4 class="mb-3 mt-4">Job Description</h4>
+
+                        <div class="mb-3">
+                            <label>Job Description *</label>
+                            <textarea id="description" class="form-control" rows="4" placeholder="Describe the job role..." required></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label>Qualifications *</label>
+                            <textarea id="qualifications" class="form-control" rows="3" placeholder="Required qualifications..." required></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label>Responsibilities *</label>
+                            <textarea id="responsibilities" class="form-control" rows="3" placeholder="Key responsibilities..." required></textarea>
+                        </div>
+
+                        <h4 class="mb-3 mt-4">Additional Details</h4>
+
+                        <div class="mb-3">
+                            <label>Required Skills (comma-separated)</label>
+                            <input type="text" id="skills" class="form-control" placeholder="e.g., JavaScript, React, Node.js">
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label>Experience Required (years)</label>
+                                <input type="number" id="experience" class="form-control" placeholder="e.g., 5">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label>Number of Positions</label>
+                                <input type="number" id="positions" class="form-control" value="1">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label>Benefits (comma-separated)</label>
+                            <input type="text" id="benefits" class="form-control" placeholder="e.g., Health Insurance, 401k, Flexible Hours">
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label>Employment Type</label>
+                                <select id="employmentType" class="form-control">
+                                    <option value="Full-time">Full-time</option>
+                                    <option value="Part-time">Part-time</option>
+                                    <option value="Contract">Contract</option>
+                                    <option value="Temporary">Temporary</option>
+                                    <option value="Freelance">Freelance</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label>Posting Date</label>
+                                <input type="date" id="postedDate" class="form-control" required>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">Post Job</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function checkEmployerAuth() {
+            const currentUser = JSON.parse(sessionStorage.getItem("currentUser"));
+            if (!currentUser || currentUser.role !== "employer") {
+                window.location.href = "index.html";
+                return;
+            }
+        }
+
+        function showSuccessMessage(message) {
+            const msg = document.getElementById("successMessage");
+            msg.innerHTML = `<div class="success-message">${message}</div>`;
+            setTimeout(() => msg.innerHTML = '', 3000);
+        }
+
+        document.getElementById("postJobForm").addEventListener("submit", function(e) {
+            e.preventDefault();
+            const currentUser = JSON.parse(sessionStorage.getItem("currentUser"));
+
+            const job = {
+                id: Date.now(),
+                title: document.getElementById("jobTitle").value,
+                type: document.getElementById("jobType").value,
+                location: document.getElementById("location").value,
+                salary: document.getElementById("salary").value,
+                description: document.getElementById("description").value,
+                qualifications: document.getElementById("qualifications").value,
+                responsibilities: document.getElementById("responsibilities").value,
+                skills: document.getElementById("skills").value,
+                experience: document.getElementById("experience").value,
+                positions: document.getElementById("positions").value,
+                deadline: document.getElementById("deadline").value,
+                benefits: document.getElementById("benefits").value,
+                employmentType: document.getElementById("employmentType").value,
+                postedDate: document.getElementById("postedDate").value || new Date().toISOString().split('T')[0],
+                postedBy: currentUser.email,
+                company: currentUser.name,
+                active: true,
+                applications: 0,
+                created: new Date().toISOString()
+            };
+
+            let jobs = JSON.parse(localStorage.getItem("jobs")) || [];
+            jobs.push(job);
+            localStorage.setItem("jobs", JSON.stringify(jobs));
+
+            showSuccessMessage("Job posted successfully!");
+            document.getElementById("postJobForm").reset();
+            
+            setTimeout(() => {
+                window.location.href = "manage-jobs.html";
+            }, 2000);
+        });
+
+        window.addEventListener('load', checkEmployerAuth);
+    </script>
+</body>
+</html>
